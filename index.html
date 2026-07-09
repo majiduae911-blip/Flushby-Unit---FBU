@@ -1,0 +1,1814 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { 
+  Shield, 
+  Wrench, 
+  Settings, 
+  AlertTriangle, 
+  Activity, 
+  FileText, 
+  CheckSquare, 
+  Globe, 
+  Search, 
+  Calculator, 
+  ChevronDown, 
+  ChevronUp, 
+  RefreshCw, 
+  Info, 
+  Layers, 
+  Droplet, 
+  Gauge, 
+  Wind, 
+  Flame, 
+  Lock, 
+  ArrowRight, 
+  CheckCircle,
+  Clock,
+  BookOpen,
+  Sliders,
+  AlertCircle
+} from 'lucide-react';
+
+// ==========================================
+// FULL PARALLEL TRANSLATION DATA
+// Professional Oilfield Terminology Applied
+// ==========================================
+const translations = {
+  en: {
+    title: "INTLEF XJ250DBT - FLUSHBY UNIT",
+    subtitle: "Interactive Operation, Maintenance & Well Control System Dashboard",
+    designer: "Designed by Majid Al-Maharami",
+    switchLang: "العربية",
+    searchPlaceholder: "Search operational procedures, maintenance tasks, or oilfield terms...",
+    overview: "Operational Overview",
+    technicalSpecs: "Technical Specifications",
+    schematic: "Interactive Anatomy",
+    operations: "Operating Procedures",
+    maintenance: "Maintenance Schedule",
+    troubleshooting: "Troubleshooting & Diagnostics",
+    safetySys: "Safety & Communication Systems",
+    calculator: "Oilfield Calculations",
+    activeStatus: "ACTIVE / OPERATIONAL",
+    systemReady: "ALL SYSTEMS OPERATIONAL",
+    wellParameters: "Well Site Telemetry",
+    emergencyShutdown: "EMERGENCY SHUTDOWN (ESD)",
+    confirmEsd: "Are you sure you want to trigger the Emergency Shutdown System? This will isolate the wellhead and kill the prime mover.",
+    esdActivated: "ESD TRIGGERED! Well isolated. Prime mover stopped. Hydralic system depressurized.",
+    esdDeactivated: "ESD System Reset. Power up sequence authorized.",
+    
+    // Spec Cards
+    hookLoad: "Max Hook Load",
+    mastHeight: "Max Mast Height",
+    pumpPressure: "Max Pump Pressure",
+    fluidCapacity: "Fluid Tank Volume",
+    enginePower: "Chassis Engine Power",
+    workingDepthRod: "Max Sucker Rod Depth",
+    workingDepthTubing: "Max Tubing Depth",
+    drawworksLine: "Drawworks Line Size",
+
+    // Interactive Anatomy
+    anatomyTitle: "Interactive Unit Component Blueprint",
+    anatomySubtitle: "Click on any hot-spot to retrieve deep-dive technical specs, operational safety bounds, and preventive maintenance intervals.",
+    clickPrompt: "Select a component from the rig illustration or the sidebar to display official manual details.",
+    compMast: "Telescopic Mast Structure",
+    compDrawworks: "Drawworks Winch & Hoisting System",
+    compPump: "Triplex Sand-Flushing Pump",
+    compBop: "Wellhead Blowout Preventer (BOP) Stack",
+    compHpu: "Central Hydraulic Power Unit (HPU)",
+    compCabin: "Operator Control Cabin & Console",
+    compTanks: "Fluid Circulation & Batch Tanks",
+
+    // Interactive Checklist
+    checklistTitle: "Operational Step-by-Step Checklists",
+    checklistSubtitle: "Interactive checksheets for oilfield crews. Tracks progress through sequence gates.",
+    progress: "Task Progress",
+    resetChecklist: "Reset Steps",
+    checklistRigUp: "Rig-Up & Positioning Checklist",
+    checklistMast: "Mast Raising & Extension Sequence",
+    checklistFlushing: "Sand Flushing & Circulation Operations",
+    checklistRigDown: "Rig-Down & Highway Transit Preparation",
+
+    // Calculator Units
+    calcTitle: "Wellsite Hydraulic & Hydrostatic Calculator",
+    calcSubtitle: "Real-time field calculations for sand cleanout velocity, hydrostatic pressure, and pump output parameters.",
+    calcHydrostatic: "Hydrostatic Pressure",
+    calcAnnular: "Annular Velocity (Sand Lift)",
+    calcPump: "Triplex Pump Flow Rate",
+    density: "Fluid Density (Specific Gravity)",
+    depth: "True Vertical Depth (TVD)",
+    wellboreId: "Wellbore Inner Diameter (ID)",
+    rodOd: "Sucker Rod Outer Diameter (OD)",
+    pumpSpm: "Strokes Per Minute (SPM)",
+    linerSize: "Triplex Liner Size",
+    strokeLength: "Stroke Length",
+    result: "Calculated Output",
+    hydroResult: "Hydrostatic Pressure at Depth",
+    annularResult: "Annular Velocity",
+    pumpResult: "Total Volumetric Flow Rate",
+    calcBtn: "Execute Wellsite Calculation",
+    warningVelocity: "WARNING: Velocity is below 120 ft/min (0.61 m/s). Risk of sand falling back into wellbore!",
+    safeVelocity: "SAFE: Velocity is sufficient to transport sand and solids to surface.",
+
+    // General Words
+    maintenanceTitle: "Preventative Maintenance Intervals",
+    maintenanceSubtitle: "Strict inspection routines compiled from INTLEF engineering specifications. Filter by operational frequency.",
+    troubleTitle: "Intelligent Troubleshooting & Fault Matrix",
+    troubleSubtitle: "Diagnostic database for rapid resolution of hydraulic, pneumatic, well control, and mechanical failures in the field.",
+    safetyTitle: "Safety, Gas Detection & Communication Systems",
+    safetySubtitle: "Critical emergency equipment manuals, wind-limit tolerances, and communication setups for zero-harm operations.",
+    
+    all: "All Components",
+    daily: "Daily (Before Shift)",
+    weekly: "Weekly (7-Day / 50 hrs)",
+    monthly: "Monthly (30-Day / 250 hrs)",
+    yearly: "Yearly / Major Overhaul",
+    searchDocs: "Filter manuals...",
+    causes: "Probable Wellsite Causes",
+    remedy: "Corrective Action Required",
+    criticality: "Criticality Level",
+    low: "Low",
+    medium: "Medium",
+    high: "High",
+    emergency: "CRITICAL EMERGENCY"
+  },
+  ar: {
+    title: "إنتليف XJ250DBT - وحدة فلوش باي المتكاملة",
+    subtitle: "لوحة التحكم التفاعلية لعمليات التشغيل والصيانة والتحكم بالآبار لشركة INTLEF",
+    designer: "تصميم ماجد المحرمي",
+    switchLang: "English",
+    searchPlaceholder: "ابحث عن إجراءات التشغيل، مهام الصيانة، أو المصطلحات النفطية...",
+    overview: "نظرة عامة على العمليات",
+    technicalSpecs: "المواصفات الفنية للوحدة",
+    schematic: "الهيكل التفاعلي للمعدة",
+    operations: "إجراءات وخطوات التشغيل",
+    maintenance: "جدول الصيانة الدورية",
+    troubleshooting: "استكشاف الأعطال وإصلاحها",
+    safetySys: "أنظمة السلامة والاتصالات",
+    calculator: "الحسابات الحقلية والهيدروليكية",
+    activeStatus: "نشط / قيد التشغيل",
+    systemReady: "جميع الأنظمة تعمل بكفاءة عالية",
+    wellParameters: "قياسات موقع البئر الحية",
+    emergencyShutdown: "نظام الإيقاف الطارئ (ESD)",
+    confirmEsd: "هل أنت متأكد من تفعيل نظام الإيقاف الطارئ (ESD)؟ سيؤدي هذا إلى عزل رأس البئر فوراً وإيقاف المحرك الرئيسي وتفريغ الضغط.",
+    esdActivated: "تم تفعيل الإيقاف الطارئ! تم عزل رأس البئر، وإيقاف المحرك، وتفريغ الضغط الهيدروليكي بالكامل.",
+    esdDeactivated: "تم إعادة ضبط نظام الإيقاف الطارئ. يسمح ببدء تسلسل التشغيل.",
+    
+    // Spec Cards
+    hookLoad: "أقصى حمل للخطاف",
+    mastHeight: "أقصى ارتفاع للصاري",
+    pumpPressure: "أقصى ضغط لمضخة الغسيل",
+    fluidCapacity: "سعة خزان السوائل",
+    enginePower: "قوة محرك الشاسيه الرئيسي",
+    workingDepthRod: "أقصى عمق لقضبان الضخ (الروود)",
+    workingDepthTubing: "أقصى عمق لأنابيب الإنتاج (التيوبنج)",
+    drawworksLine: "قطر سلك ملف الرفع (الدروركس)",
+
+    // Interactive Anatomy
+    anatomyTitle: "المخطط التفاعلي لمكونات وحدة الفلوش باي",
+    anatomySubtitle: "انقر على أي جزء نشط في المجسم أو القائمة الجانبية لعرض الشروحات والمواصفات التفصيلية، حدود السلامة، وجدول الصيانة الخاص به.",
+    clickPrompt: "اختر أحد المكونات من رسم الوحدة أو القائمة لعرض الدليل الرسمي التفصيلي الخاص به.",
+    compMast: "الصاري التلسكوبي وهيكل الرفع (Mast)",
+    compDrawworks: "ملف الرفع وجهاز الرفع الميكانيكي (Drawworks)",
+    compPump: "مضخة الغسيل ثلاثية المكبس عالية الضغط (Triplex)",
+    compBop: "منظومة مانع الانفجار لرأس البئر (BOP Stack)",
+    compHpu: "وحدة الطاقة الهيدروليكية المركزية (HPU)",
+    compCabin: "كابينة التحكم الرئيسية ولوحة التشغيل للأوبريتر",
+    compTanks: "خزانات تدوير السوائل والخلط الدفعي",
+
+    // Interactive Checklist
+    checklistTitle: "قوائم الفحص والتشغيل التفاعلية للموقع",
+    checklistSubtitle: "قوائم تحقق تفاعلية لطاقم العمل في الحقل لمتابعة مراحل سير العمل بدقة خطوة بخطوة.",
+    progress: "معدل إنجاز المهام",
+    resetChecklist: "إعادة ضبط المهام",
+    checklistRigUp: "قائمة تجهيز الموقع ونصب الوحدة (Rig-Up)",
+    checklistMast: "خطوات رفع وفرد الصاري التلسكوبي",
+    checklistFlushing: "إجراءات تدوير السائل وغسيل الرمال",
+    checklistRigDown: "خطوات التفكيك وتجهيز الوحدة للمغادرة (Rig-Down)",
+
+    // Calculator Units
+    calcTitle: "الحاسبة الهيدروليكية وحسابات ضغوط الآبار",
+    calcSubtitle: "حسابات حقلية فورية لتحديد سرعة رفع الرمال، الضغط الهيدروستاتيكي، وإنتاجية تدفق المضخة الثلاثية.",
+    calcHydrostatic: "الضغط الهيدروستاتيكي للسوائل",
+    calcAnnular: "السرعة الحلقية لرفع الرمال (Annular Velocity)",
+    calcPump: "إنتاجية تدفق المضخة ثلاثية المكبس",
+    density: "كثافة سائل الحفر/الغسيل (الوزن النوعي)",
+    depth: "العمق الرأسي الحقيقي للبئر (TVD)",
+    wellboreId: "القطر الداخلي لبطانة/أنابيب البئر (ID)",
+    rodOd: "القطر الخارجي لقضبان الضخ (Sucker Rod OD)",
+    pumpSpm: "عدد ضربات المضخة في الدقيقة (SPM)",
+    linerSize: "قطر بطانة مكبس المضخة (Liner Size)",
+    strokeLength: "طول ضربة المكبس (Stroke Length)",
+    result: "النتيجة المحسوبة المباشرة",
+    hydroResult: "الضغط الهيدروستاتيكي عند العمق المحدد",
+    annularResult: "السرعة الحلقية للسائل في الفراغ الحلقي",
+    pumpResult: "معدل التدفق الحجمي الإجمالي للمضخة",
+    calcBtn: "إجراء الحسابات الحقلية",
+    warningVelocity: "تحذير: سرعة تدفق السائل الحلقية أقل من 120 قدم/دقيقة (0.61 م/ث). خطر ترسب الرمال مجدداً في البئر!",
+    safeVelocity: "آمن: سرعة التدفق كافية جداً لنقل الرمال والمواد الصلبة العالقة إلى السطح.",
+
+    // General Words
+    maintenanceTitle: "جدول الصيانة الوقائية الدورية للمعدة",
+    maintenanceSubtitle: "إجراءات وجداول الصيانة الصارمة المعتمدة من القسم الهندسي لشركة INTLEF. مصفاة حسب التكرار الزمني.",
+    troubleTitle: "المصفوفة الذكية لاستكشاف الأعطال وإصلاحها",
+    troubleSubtitle: "قاعدة بيانات الأعطال الحقلية للتشخيص السريع وإصلاح مشاكل الأنظمة الهيدروليكية، والتحكم بالآبار والميكانيك.",
+    safetyTitle: "أنظمة السلامة والكشف عن الغازات والاتصالات",
+    safetySubtitle: "شرح تفصيلي لأجهزة الطوارئ، حدود سرعة الرياح المسموحة، والاتصالات لضمان بيئة عمل خالية من الحوادث.",
+
+    all: "جميع المكونات",
+    daily: "يومي (قبل بدء الوردية)",
+    weekly: "أسبوعي (كل 50 ساعة عمل)",
+    monthly: "شهري (كل 250 ساعة عمل)",
+    yearly: "سنوي / عمرة رئيسية شاملة",
+    searchDocs: "تصفية المهام والأدلة...",
+    causes: "الأسباب المحتملة في موقع العمل",
+    remedy: "الإجراءات التصحيحية المطلوبة",
+    criticality: "مستوى الخطورة",
+    low: "منخفض",
+    medium: "متوسط",
+    high: "مرتفع",
+    emergency: "حالة طارئة حرجة"
+  }
+};
+
+// ==========================================
+// TECHNICAL SPECIFICATIONS DATA
+// Direct from Manual
+// ==========================================
+const specData = [
+  { id: 'hookLoad', value: '250 kN / 25 Tons', icon: Gauge, color: 'from-amber-500 to-orange-600' },
+  { id: 'mastHeight', value: '18 m / 59 ft', icon: Layers, color: 'from-yellow-500 to-amber-600' },
+  { id: 'pumpPressure', value: '35 MPa / 5076 PSI', icon: Droplet, color: 'from-blue-500 to-cyan-600' },
+  { id: 'fluidCapacity', value: '5 m³ / 1320 gal', icon: Droplet, color: 'from-teal-500 to-emerald-600' },
+  { id: 'enginePower', value: '250 HP @ 2200 RPM', icon: Activity, color: 'from-red-500 to-rose-600' },
+  { id: 'workingDepthRod', value: '3000 m / 9840 ft', icon: Sliders, color: 'from-purple-500 to-indigo-600' },
+  { id: 'workingDepthTubing', value: '1500 m / 4920 ft', icon: Sliders, color: 'from-purple-600 to-blue-700' },
+  { id: 'drawworksLine', value: '18 mm / 0.71 in', icon: Wrench, color: 'from-gray-500 to-slate-600' }
+];
+
+// ==========================================
+// ANATOMY DETAILS
+// Verbatim and enriched oilfield manual definitions
+// ==========================================
+const anatomyDetails = {
+  compMast: {
+    titleEn: "Telescopic Mast Structure & Guyline System",
+    titleAr: "الصاري التلسكوبي وهيكل الرفع ونظام التثبيت بالأسلاك",
+    descEn: "Designed for high-strength rod and tubing tripping operations. Features double-acting hydraulic raising and telescoping cylinders. Equipped with manual lock pins that must be mechanically engaged prior to any hoisting operations. Includes full crown block assembly with 3-sheave design for balanced load distribution.",
+    descAr: "مصمم خصيصاً لعمليات تنزيل وسحب قضبان الضخ (الروود) وأنابيب الإنتاج (التيوبنج) بكفاءة عالية. يحتوي على أسطوانات هيدروليكية مزدوجة الفعل للرفع والفرد التلسكوبي. مجهز بدبابيس قفل ميكانيكية يدوية يجب تعشيقها وتأمينها تماماً قبل البدء بأي أعمال رفع حقلية. يشتمل على منظومة بكرات التاج العليا (Crown Block) ثلاثية البكرات لتوزيع متوازن للحمل.",
+    specsEn: "Height: 18m | Max Hook Load: 250 kN | Wind Limit (Fully Extended): 13 m/s (25 knots).",
+    specsAr: "الارتفاع: 18 متراً | أقصى حمل للخطاف: 250 كيلونيوتن | حد سرعة الرياح الأقصى أثناء الفرد: 13 م/ث (25 عقدة).",
+    safetyEn: "Never raise mast in vicinity of overhead electric power lines. Always deploy outrigger plates and adjust stabilization level using the bullseye bubble levels.",
+    safetyAr: "يمنع منعاً باتاً رفع الصاري بالقرب من خطوط الكهرباء العلوية المعلقة. يجب دائماً فرش ألواح الركائز والتحقق من مستوى استواء الناقلة باستخدام ميزان الماء المركزي (عين الثور)."
+  },
+  compDrawworks: {
+    titleEn: "Drawworks Main Winch & Dual Braking System",
+    titleAr: "ملف الرفع الرئيسي ونظام الفرامل المزدوج (Drawworks)",
+    descEn: "Heavy-duty single-drum drawworks powered via PTO (Power Take-Off). Features a water-cooled band brake system and an auxiliary hydraulic retarding brake for controlled descent of high-weight rod strings. Precision controlled from the operator's main hydraulic console with fine-feed adjustments.",
+    descAr: "ملف رفع أحادي الأسطوانة للأعمال الشاقة يعمل عن طريق مأخذ الطاقة (PTO) للمحرك الرئيسي. يتميز بنظام فرامل شريطية مبردة بالماء وفرامل إضافية هيدروليكية للتحكم الدقيق والآمن في إنزال وسحب سلاسل قضبان الضخ الثقيلة. يتم التحكم به بدقة متناهية من لوحة التحكم المركزية للأوبريتر.",
+    specsEn: "Nominal Line Pull: 40 kN | Line Speed: 0-1.2 m/s | Wire Rope Diameter: 18 mm.",
+    specsAr: "قوة سحب السلك الاسمية: 40 كيلونيوتن | سرعة السلك: 0-1.2 متر/ثانية | قطر السلك المعدني: 18 ملم.",
+    safetyEn: "Perform daily brake band adjustment checks. Do NOT leave loaded hook suspended unattended at any time during operations.",
+    safetyAr: "أجرِ فحصاً يومياً للتأكد من خلو شريط الفرامل من التآكل والزيوت وتعديل خلوصها. لا تترك أبداً الحمل معلقاً في الهواء دون مراقبة مستمرة في أي مرحلة من العمليات."
+  },
+  compPump: {
+    titleEn: "High-Pressure Triplex Sand-Flushing Pump",
+    titleAr: "مضخة الغسيل ثلاثية المكبس عالية الضغط (Triplex Flush Pump)",
+    descEn: "Designed for continuous high-pressure wellbore fluid circulation and sand cleanout. Equipped with pulsation dampeners on discharge manifold, shear-pin relief valves to prevent over-pressurization, and clear-view pressure gauges. Directly driven via chassis PTO with pneumatic throttle controller.",
+    descAr: "مصممة للتشغيل المستمر عالي الضغط لتنظيف وتدوير سوائل الآبار وغسيل الرمال المترسبة. مجهزة بمخمدات نبضات التدفق على أنبوب التصريف، وصمامات أمان بمسامير قص (Shear-pin Relief Valves) للحماية من الضغوط الزائدة، وعدادات ضغط واضحة الرؤية. تدار مباشرة عبر مأخذ الطاقة من ناقلة المعدات مع تحكم هواء بخانق السرعة.",
+    specsEn: "Max Pressure: 35 MPa (5076 PSI) | Max Flow Rate: 320 L/min | Fluid End Liner: 3 inches.",
+    specsAr: "أقصى ضغط تشغيلي: 35 ميجاباسكال (5076 PSI) | أقصى معدل تدفق: 320 لتر/دقيقة | قطر أسطوانة كباس المضخة: 3 بوصة.",
+    safetyEn: "Ensure the high-pressure discharge manifold and return lines are securely chained (whipchecks installed) prior to priming and starting pump.",
+    safetyAr: "تأكد من تأمين كافة أنابيب التدفق عالية الضغط وخراطيم الترجيع باستخدام سلاسل الأمان (Whipchecks) قبل تحضير وتشغيل المضخة."
+  },
+  compBop: {
+    titleEn: "Wellhead Blowout Preventer (BOP) Stack",
+    titleAr: "منظومة مانع الانفجار لرأس البئر (BOP Stack)",
+    descEn: "Critical pressure control system designed to seal the wellhead during active sucker rod tripping and sand flushing. Features dual-ram configuration: Sucker Rod Rams (specifically sized for active rod sizes) and Blind Rams for full bore isolation. Hydraulically operated from both the operator's console and a manual remote backup station.",
+    descAr: "منظومة التحكم بالضغط الهامة جداً والمصممة لعزل وإغلاق رأس البئر أثناء عمليات سحب وتنزيل قضبان الضخ وغسيل الرمال النشط. تشتمل على فكين مزدوجين: فك قضبان الضخ (Sucker Rod Rams) المخصصة لقطر القضبان المستخدم، وفك الإغلاق الكامل (Blind Rams) لإغلاق التجويف بالكامل. يتم تشغيلها هيدروليكياً من لوحة تحكم الأوبريتر ومحطة تشغيل احتياطية يدوية.",
+    specsEn: "Working Pressure: 35 MPa (5000 PSI) | Bore Size: 7-1/16 inches | Hydraulic Accumulator Pressure: 21 MPa.",
+    specsAr: "ضغط العمل التشغيلي: 35 ميجاباسكال (5000 PSI) | قطر التجويف: 7-1/16 بوصة | ضغط خزان مركم الهيدروليك: 21 ميجاباسكال.",
+    safetyEn: "Perform daily pressure test and operational function test on BOP rams before entering the oil zone. Verify correct ram size is installed for active rod size.",
+    safetyAr: "أجرِ اختبار ضغط واختبار تشغيلي يومي لفكوك مانع الانفجار قبل الوصول للطبقات النفطية. تحقق من ملاءمة مقاس الفك لقضبان الضخ المستخدمة حالياً."
+  },
+  compHpu: {
+    titleEn: "Central Hydraulic Power Unit (HPU)",
+    titleAr: "وحدة الطاقة الهيدروليكية المركزية (HPU)",
+    descEn: "Provides flow and pressure to all auxiliary hydraulic equipment including outriggers, mast cylinders, rod tongs, and BOP accumulator system. Utilizes high-efficiency axial piston pumps, industrial filtration blocks, oil cooling heat exchangers, and manual direction control valves located at secondary manifold block.",
+    descAr: "توفر التدفق والضغط اللازم لكافة المعدات الهيدروليكية المساعدة مثل الركائز الجانبية، أسطوانات رفع وفرد الصاري، مفاتيح الربط لقضبان الضخ، ونظام تشغيل مانع الانفجار. تعتمد على مضخات مكبسية محورية عالية الكفاءة، فلاتر تنقية صناعية دقيقة، مبادلات تبريد الزيت، وصمامات تحكم اتجاهية يدوية.",
+    specsEn: "System Working Pressure: 21 MPa (3000 PSI) | Reservoir Capacity: 450 Liters | Oil Grade: ISO VG 46.",
+    specsAr: "ضغط عمل النظام الهيدروليكي: 21 ميجاباسكال (3000 PSI) | سعة خزان الزيت الهيدروليكي: 450 لتر | درجة لزوجة الزيت: ISO VG 46.",
+    safetyEn: "Regularly check for hydraulic leaks and hose integrity. High pressure fluid injection can cause severe deep tissue injuries. Depressurize before maintenance.",
+    safetyAr: "افحص الخراطيم والوصلات باستمرار بحثاً عن أي تسريبات للزيت. حقن الزيت عالي الضغط يتسبب بإصابات جسيمة في الأنسجة الحيوية. فرغ الضغط تماماً قبل الصيانة."
+  },
+  compCabin: {
+    titleEn: "Operator Control Cabin & Integrated Console",
+    titleAr: "كابينة الأوبريتر ولوحة التشغيل والتحكم المتكاملة",
+    descEn: "Ergonomically designed, weather-proof steel enclosure providing operators with maximum visibility of wellhead and derrick. Built with high-impact safety glass. Integrated console contains direct-reading mechanical mud pump pressure gauge, weight indicator (Martin-Decker type), engine throttle controls, hydraulic control levers, and emergency shutdown switch.",
+    descAr: "كابينة تحكم فولاذية معزولة ومقاومة للعوامل الجوية، مصممة هندسياً لتوفير رؤية بانورامية واضحة لرأس البئر والصاري بالكامل. الكابينة مزودة بزجاج حماية ضد الصدمات. تحتوي لوحة التحكم على مؤشر الوزن للخطاف، عدادات ضغوط مضخة الطين، خانق المحرك، روافع التحكم الهيدروليكي، ومفتاح الإيقاف الطارئ.",
+    specsEn: "Display Units: Hook weight (Tons), Pump pressure (MPa), Hyd pressure (MPa), Engine RPM, Wind Speed.",
+    specsAr: "وحدات العرض: وزن الخطاف (بالطن)، ضغط مضخة الغسيل (ميجاباسكال)، ضغط الهيدروليك، سرعة الرياح، عدد دورات المحرك.",
+    safetyEn: "Keep floor clean of oils. Maintain unobstructed vision through safety window. Do not override critical warning alarms.",
+    safetyAr: "حافظ على نظافة أرضية الكابينة وخلوها من الزيوت لتفادي الانزلاق. حافظ على نظافة زجاج الرؤية الأمامي ولا تقم أبداً بتعطيل صفارات الإنذار الحيوية."
+  },
+  compTanks: {
+    titleEn: "Fluid Circulation, Storage & Batch Tanks",
+    titleAr: "خزانات تدوير وحفظ السوائل والخلط الدفعي",
+    descEn: "Heavy-duty skid-mounted steel tanks designed to store flushing fluids, completion fluids, or produced oil/water mix. Equipped with low-profile mechanical agitators, internal baffles to prevent sloshing during movement, drain-out plug valves, level indicator floats, and high-efficiency fluid supply suction line to triplex pump.",
+    descAr: "خزانات فولاذية متينة مثبتة على شاسيه الوحدة لحفظ سوائل الغسيل، سوائل إكمال الآبار، أو مزيج النفط والمياه المنتج. مجهزة بخلاطات سوائل ميكانيكية، حواجز داخلية لمنع ارتطام السوائل أثناء حركة الوحدة، صمامات تصريف سفلية، مؤشرات ميكانيكية لمستوى السوائل، وخط سحب مباشر عالي التدفق لتغذية المضخة ثلاثية الكباسات.",
+    specsEn: "Capacity: 5 m³ (1320 US Gallons) | Anti-corrosion internal lining: Epoxy coating.",
+    specsAr: "السعة الإجمالية: 5 متر مكعب (1320 جالون أمريكي) | طلاء داخلي مقاوم للتآكل والصدأ: إيبوكسي معالج.",
+    safetyEn: "Verify suction tank valve is 100% open before starting the Triplex pump. Periodically clean sediment build-up from bottoms of tanks.",
+    safetyAr: "تحقق من أن صمام سحب الخزان مفتوح بنسبة 100% قبل تشغيل المضخة لتفادي ظاهرة التكهف. نظف الخزانات دورياً من الرواسب الطينية والرملية المترسبة في القاع."
+  }
+};
+
+// ==========================================
+// OPERATION PROCEDURES & CHECKLIST DATA
+// Fully detailed step-by-step
+// ==========================================
+const operationalChecklists = {
+  checklistRigUp: [
+    { id: 'ru_1', en: "Perform wellsite risk assessment (TBT / JSA) and verify atmospheric gas levels (0% LEL, H2S < 10 ppm).", ar: "إجراء تقييم المخاطر في الموقع (TBT / JSA) والتحقق من عدم وجود غازات سامة أو قابلة للاشتعال." },
+    { id: 'ru_2', en: "Position Flushby Unit on well center, align perfectly with wellhead assembly.", ar: "توجيه وحدة الفلوش باي وتوسيطها بدقة متناهية مع مركز رأس البئر المخطط العمل عليه." },
+    { id: 'ru_3', en: "Deploy mechanical/hydraulic outrigger beams. Lay heavy structural rig mats under jack feet.", ar: "فرد ركائز التثبيت الهيدروليكية بالكامل ووضع ألواح التثبيت الخشبية/الحديدية الثقيلة تحت أرجل الرافعات." },
+    { id: 'ru_4', en: "Level the carrier chassis until bullseye spirit level indicates 100% flat surface status.", ar: "ضبط استواء شاسيه الناقلة بالكامل حتى يشير ميزان الماء المركزي إلى استواء أفقي تام بنسبة 100%." },
+    { id: 'ru_5', en: "Connect primary chassis electrical grounding cable to designated well site ground loop point.", ar: "توصيل كابل التأريض الكهربائي الرئيسي للشاسيه بنقطة التأريض المعتمدة في موقع البئر." }
+  ],
+  checklistMast: [
+    { id: 'm_1', en: "Verify overhead power line clearance of minimum 10 meters. Check wind speed is under 13 m/s.", ar: "التحقق من خلو الفضاء العلوي من خطوط الكهرباء بمسافة لا تقل عن 10 أمتار، والتأكد من أن سرعة الرياح دون 13 م/ث." },
+    { id: 'm_2', en: "Engage carrier PTO to direct engine power to central Hydraulic Power Unit (HPU).", ar: "تعشيق مأخذ الطاقة (PTO) لتحويل كامل قوة المحرك الرئيسي إلى وحدة الطاقة الهيدروليكية المركزية (HPU)." },
+    { id: 'm_3', en: "Operate hydraulic valves to raise the mast cylinder slowly to the vertical position.", ar: "تشغيل صمامات التحكم الهيدروليكية لرفع أسطوانة الصاري الرئيسية ببطء وثبات حتى الوصول للوضع العمودي." },
+    { id: 'm_4', en: "Extend the telescopic mast upper section to its designated operating height.", ar: "فرد وتمديد الجزء التلسكوبي العلوي للصاري ببطء حتى الوصول للارتفاع التشغيلي الكامل المحدد." },
+    { id: 'm_5', en: "Insert structural steel mechanical lock pins and manually verify engagement. Lower hydraulic pressure to transfer load to pins.", ar: "تركيب دبابيس القفل الميكانيكية الفولاذية يدوياً وتأمينها، ثم خفض الضغط الهيدروليكي لنقل الحمل بالكامل للدبابيس." },
+    { id: 'm_6', en: "Install and tension all mast stabilization guylines to ground anchor points using tensionometers.", ar: "تركيب وشد أسلاك تثبيت الصاري (Guylines) بنقاط التثبيت الأرضية بالشد الموصى به باستخدام مقياس الشد." }
+  ],
+  checklistFlushing: [
+    { id: 'f_1', en: "Rig up high-pressure discharge piping from Triplex pump to wellhead BOP and return line to tank.", ar: "تركيب خطوط وأنابيب التصريف عالية الضغط من مضخة الغسيل إلى مانع الانفجار، وخط الراجع إلى الخزان." },
+    { id: 'f_2', en: "Install high-pressure whipcheck safety cables on all temporary pipeline joints.", ar: "تركيب كابلات وسلاسل الأمان ضد الاهتزاز المفاجئ (Whipchecks) على جميع وصلات الأنابيب المؤقتة." },
+    { id: 'f_3', en: "Function test wellhead BOP rams (Rod Rams and Blind Rams) and verify pressure seal.", ar: "إجراء اختبار تشغيلي لفكوك مانع الانفجار (BOP) والتأكد من إحكام الغلق التام لمنع تسرب السوائل والضغوط." },
+    { id: 'f_4', en: "Open suction valve from fluid tank. Prime Triplex pump fluid end completely and bleed air.", ar: "فتح صمام خط السحب من خزان السوائل. تحضير وتعبئة رأس المضخة ثلاثية المكبس بالكامل وتنفيس الهواء المحبوس." },
+    { id: 'f_5', en: "Establish wellbore fluid circulation slowly. Monitor pressures, flow rate, and return line sand content.", ar: "بدء عملية تدوير سوائل البئر تدريجياً وببطء، ومراقبة ضغوط الضخ، معدلات التدفق، ومحتوى الرمال العائدة للسطح." }
+  ],
+  checklistRigDown: [
+    { id: 'rd_1', en: "Depressurize and flush all high-pressure lines with clean water. Drain fluid end of Triplex pump.", ar: "تفريغ الضغط وغسل كافة خطوط الأنابيب عالية الضغط بالمياه العذبة، وتصريف وتجفيف رأس مضخة الغسيل." },
+    { id: 'rd_2', en: "Disconnect and safely store all temporary piping, hoses, and whipcheck chains on carrier racks.", ar: "تفكيك وتخزين جميع الأنابيب المؤقتة، والخراطيم، وسلاسل الأمان في الرفوف المخصصة لها على الناقلة." },
+    { id: 'rd_3', en: "Retract telescopic section of mast and lower it slowly onto chassis storage cradle.", ar: "تقصير الجزء التلسكوبي من الصاري وإنزاله ببطء وثبات على الحامل المخصص له على شاسيه الناقلة." },
+    { id: 'rd_4', en: "Retract hydraulic leveling jacks and pack heavy outrigger mats back into storage boxes.", ar: "سحب ركائز التثبيت والرفع الهيدروليكية بالكامل، وتخزين ألواح الركائز الثقيلة في صناديقها المخصصة." },
+    { id: 'rd_5', en: "Perform final vehicle walk-around inspection. Secure loose equipment before highway transit.", ar: "إجراء الفحص الميداني الأخير للناقلة حول المعدة بالكامل وتأمين كافة الأجزاء السائبة قبل السير على الطرق العامة." }
+  ]
+};
+
+// ==========================================
+// PREVENTATIVE MAINTENANCE SCHEDULE
+// Directly structured
+// ==========================================
+const maintenanceSchedule = [
+  { id: 'maint_1', interval: 'daily', component: 'compBop', titleEn: "BOP Ram Inspection & Function Test", titleAr: "فحص فكوك مانع الانفجار والاختبار التشغيلي", descEn: "Inspect ram rubbers for wear, tearing, or oil-induced swelling. Lubricate manual locks and function test rams to ensure smooth hydraulic closure.", descAr: "فحص الحلقات المطاطية للفكوك بحثاً عن أي تآكل أو انتفاخ بسبب النفط. تشحيم أقفال الإغلاق اليدوية واختبار تشغيل الفكوك لضمان إغلاق هيدروليكي سلس." },
+  { id: 'maint_2', interval: 'daily', component: 'compHpu', titleEn: "Hydraulic Fluid Level & Leak Check", titleAr: "فحص مستوى زيت الهيدروليك والتأكد من عدم وجود تسريبات", descEn: "Verify oil level in central HPU reservoir is between the glass sight gauge limit lines. Visually check all hoses and valves for any hydraulic fluid leaks.", descAr: "التحقق من أن مستوى الزيت في خزان وحدة الطاقة الهيدروليكية يقع بين خطوط عداد الرؤية الزجاجي. فحص جميع الخراطيم والصمامات بحثاً عن تسريب للزيت." },
+  { id: 'maint_3', interval: 'daily', component: 'compPump', titleEn: "Triplex Pump Lube Oil & Packing Check", titleAr: "فحص زيت تشحيم المضخة الثلاثية وحشوات منع التسرب", descEn: "Check power end crankcase oil level. Inspect piston rods and fluid end packings for excessive weeping or pressure leakage.", descAr: "فحص مستوى زيت التزييت في صندوق التروس للمضخة. فحص قضبان المكابس وحشوات منع التسرب (Packings) لرصد أي تهريب أو تسريب للضغط." },
+  { id: 'maint_4', interval: 'weekly', component: 'compDrawworks', titleEn: "Drawworks Brake Band & Chain Adjustment", titleAr: "تعديل واختبار شريط فرامل ملف الرفع وسلاسل التدوير", descEn: "Inspect brake lining thickness. Ensure water-cooling lines are flowing freely without blockage. Check tension of drive chains and apply lubricant.", descAr: "فحص سمك بطانة شريط الفرامل لملف الرفع. التأكد من تدفق مياه التبريد بحرية وخلوها من الانسداد. فحص مستوى شد سلاسل الحركة وتشحيمها بالكامل." },
+  { id: 'maint_5', interval: 'weekly', component: 'compMast', titleEn: "Mast Structural Weldment & Wire Rope Inspection", titleAr: "فحص اللحامات الهيكلية للصاري وأسلاك الرفع الفولاذية", descEn: "Inspect key weld joints for stress cracks. Check hoist wire ropes for broken strands, deformation, or corrosion. Lubricate wire rope thoroughly.", descAr: "فحص نقاط اللحام الرئيسية للصاري للتحقق من عدم وجود شقوق إجهاد مجهرية. فحص أسلاك الرفع للتحقق من سلامتها وخلوها من التآكل أو الصدأ، وتشحيمها جيداً." },
+  { id: 'maint_6', interval: 'monthly', component: 'compHpu', titleEn: "Hydraulic System Filter Replacement", titleAr: "استبدال فلاتر منظومة الهيدروليك المركزية", descEn: "Replace high-pressure delivery and return line hydraulic filters. Clean reservoir suction strainer screen of any debris particles.", descAr: "استبدال فلاتر خطوط الضغط والراجع لمنظومة الهيدروليك المركزية. تنظيف مصفاة السحب الداخلية لخزان الزيت الهيدروليكي من أي شوائب ميكانيكية." },
+  { id: 'maint_7', interval: 'monthly', component: 'compPump', titleEn: "Triplex Pump Fluid End Valve & Seat Inspection", titleAr: "فحص صمامات وقواعد الرأس الهيدروليكي للمضخة الثلاثية", descEn: "Open fluid end covers. Check suction/discharge valves and polyurethane seats for pitting, washouts, or abrasive sand erosion.", descAr: "فتح أغطية الرأس المائي للمضخة. فحص صمامات السحب والتصريف والقواعد البولي يوريثان لرصد أي نقر أو تآكل بسبب الاحتكاك مع الرمال." },
+  { id: 'maint_8', interval: 'yearly', component: 'compMast', titleEn: "API Category III Structural Mast Inspection", titleAr: "الفحص الهيكلي الشامل للصاري حسب معايير (API Category III)", descEn: "Perform complete non-destructive testing (NDT) on critical structural joints, load pins, and crown block shaft assembly.", descAr: "إجراء الفحص اللاإتلافي (NDT) واختبار جزيئات المغناطيس والصبغات على وصلات اللحام الحرجة، دبابيس الحمل، وبكرات التاج العليا." }
+];
+
+// ==========================================
+// TROUBLESHOOTING FAULT MATRIX
+// Expanded with precise diagnostic details
+// ==========================================
+const troubleshootingMatrix = [
+  {
+    id: 't_1',
+    category: 'Hydraulic System',
+    categoryAr: 'النظام الهيدروليكي',
+    titleEn: "Loss of System Hydraulic Pressure",
+    titleAr: "انخفاض أو فقدان الضغط الهيدروليكي للنظام بالكامل",
+    severity: 'high',
+    causesEn: "HPU oil level too low (pump cavitation); primary relief valve stuck open; axial piston pump failure; manual override bypass valve engaged.",
+    causesAr: "انخفاض شديد في مستوى الزيت بخزان الـ HPU (تكهف المضخة)؛ صمام الأمان الرئيسي عالق في وضع الفتح؛ تلف المضخة المكبسية المحورية؛ أو فتح صمام التحويل اليدوي.",
+    remedyEn: "Check fluid level and replenish immediately. Clean, inspect, and adjust primary relief valve. Inspect pump drive shaft and flow rates.",
+    remedyAr: "افحص مستوى الزيت وعوض النقص فوراً. نظف وافحص واضبط صمام الأمان الرئيسي. افحص عمود الدوران لمضخة الهيدروليك ومعدلات التدفق."
+  },
+  {
+    id: 't_2',
+    category: 'Triplex Pump',
+    categoryAr: 'مضخة الغسيل ثلاثية المكبس',
+    titleEn: "Triplex Pump Cavitation & Severe Vibration",
+    titleAr: "تكهف مضخة الغسيل واهتزازها الشديد أثناء التشغيل",
+    severity: 'medium',
+    causesEn: "Clogged suction strainer; supply valve partially closed; air leakage in suction manifold; fluid temperature too high.",
+    causesAr: "انسداد مصفاة السحب الرئيسية؛ صمام تزويد السوائل مغلق جزئياً؛ تسرب الهواء إلى مجمع السحب (شفط هواء)؛ أو ارتفاع شديد في درجة حرارة سائل الغسيل.",
+    remedyEn: "Clean suction strainer screen. Ensure suction valve is 100% open. Check and tighten all suction manifold gaskets and clamp joints.",
+    remedyAr: "نظف مصفاة السحب بالكامل. تأكد من فتح صمام خط السحب بنسبة 100%. افحص واربط جميع حشوات ووصلات مجمع السحب لمنع تسرب الهواء."
+  },
+  {
+    id: 't_3',
+    category: 'Drawworks',
+    categoryAr: 'منظومة ملف الرفع والدروركس',
+    titleEn: "Drawworks Brake Slippage Under High Hook Load",
+    titleAr: "انزلاق فرامل ملف الرفع (الدروركس) تحت أحمال الرفع العالية",
+    severity: 'high',
+    causesEn: "Brake band worn beyond safety limits; oil, grease, or mud contamination on brake drum; mechanical linkage out of adjustment.",
+    causesAr: "تآكل بطانة شريط الفرامل لملف الرفع بشكل يتجاوز حدود الأمان؛ تلوث سطح فرامل الأسطوانة بالزيت أو الشحم أو الطين؛ عدم ضبط الوصلات الميكانيكية للفرامل.",
+    remedyEn: "Clean brake drum surface with degreaser. Re-adjust brake lever linkage clearance according to specifications. Replace worn brake bands.",
+    remedyAr: "نظف سطح أسطوانة الفرامل بمذيب لإزالة الشحوم والزيوت. أعد ضبط خلوص وصلات ذراع الفرامل وفق كتيب الصيانة. استبدل شريط الفرامل المتآكل."
+  },
+  {
+    id: 't_4',
+    category: 'Well Control',
+    categoryAr: 'التحكم بالآبار ومانع الانفجار',
+    titleEn: "BOP Sucker Rod Ram Fails to Hold Pressure",
+    titleAr: "فشل فك قضبان الضخ لمانع الانفجار في إحكام غلق الضغط",
+    severity: 'emergency',
+    causesEn: "Incorrect ram size installed for current sucker rod string; damaged or eroded polyurethane ram packing; low hydraulic closing pressure.",
+    causesAr: "تركيب مقاس فك خاطئ لمانع الانفجار لا يتطابق مع قطر قضبان الضخ المستخدمة؛ تلف أو تآكل مانع تسرب البولي يوريثان للفك؛ انخفاض ضغط الإغلاق الهيدروليكي.",
+    remedyEn: "Confirm ram block matches sucker rod size. Check accumulator hydraulic operating pressure (must be 21 MPa). Replace damaged ram packer element.",
+    remedyAr: "تأكد من مطابقة مقاس فك المانع لقطر قضيب الضخ المستخدم في البئر. تحقق من ضغط تشغيل مركم الهيدروليك (يجب أن يكون 21 ميجاباسكال). استبدل حشوة الفك التالفة."
+  }
+];
+
+// ==========================================
+// SAFETY AND COMMUNICATION SYSTEMS DATA
+// Detailed manual extraction
+// ==========================================
+const safetySystemsData = {
+  windDevice: {
+    titleEn: "Anemometer & Wind Velocity Guardrail Limits",
+    titleAr: "جهاز قياس سرعة الرياح وحدود السلامة للصاري",
+    descEn: "Continuous wind monitoring system mounted at the crown of the telescopic mast. Provides real-time digital readouts inside the control cabin with automatic audible alarm alerts.",
+    descAr: "نظام مراقبة مستمر لسرعة الرياح مثبت في أعلى بكرة التاج للصاري التلسكوبي. يوفر قراءات رقمية فورية داخل كابينة التحكم مع نظام إنذار صوتي تلقائي عند تجاوز الحدود الآمنة.",
+    limitsEn: "Alarm at 13 m/s (25 knots): Stop all operations, secure rod string in wellhead, retract mast. Do NOT raise mast if ambient wind exceeds this limit.",
+    limitsAr: "إنذار عند 13 م/ث (25 عقدة): يجب إيقاف جميع العمليات فوراً، وتأمين سلسلة القضبان في البئر، وتقصير الصاري. يمنع رفع الصاري إذا كانت سرعة الرياح تتجاوز هذا الحد."
+  },
+  gasMonitor: {
+    titleEn: "Portable Multi-Gas Detection System",
+    titleAr: "منظومة الكشف المحمولة عن الغازات المتعددة والسامة",
+    descEn: "Designed to monitor atmospheric hazards around the wellhead area, mud tanks, and operating cabin. Monitors Oxygen (O2), Hydrogen Sulfide (H2S), Carbon Monoxide (CO), and Lower Explosive Limit (LEL) combustible gases.",
+    descAr: "مصممة لمراقبة مخاطر الغازات المحيطة بمنطقة رأس البئر، خزانات سوائل الغسيل، وكابينة التحكم. تقيس الأوكسجين (O2)، كبريتيد الهيدروجين (H2S)، أول أكسيد الكربون (CO)، والحد الأدنى للانفجار (LEL) للغازات القابلة للاشتعال.",
+    limitsEn: "H2S Limit: Alarm triggers at 10 ppm. LEL Limit: Alarm triggers at 10% LEL. Immediate evacuation and donning of breathing apparatus (SCBA) required.",
+    limitsAr: "حد غاز H2S: ينطلق الإنذار عند 10 جزء في المليون. حد غاز LEL: ينطلق الإنذار عند 10%. يتوجب الإخلاء الفوري وارتداء أجهزة التنفس ذاتية الاحتواء (SCBA)."
+  },
+  commSystem: {
+    titleEn: "Communication, CCTV & Hands-Free Talkback System",
+    titleAr: "أنظمة الاتصالات والكاميرات CCTV والتحدث الداخلي اللاسلكي",
+    descEn: "Equipped with a ruggedized public address (PA) system, hands-free talkback units stationed at the wellhead, cabin, and pump areas, and 4-channel explosion-proof CCTV cameras monitoring high-risk locations.",
+    descAr: "الوحدة مجهزة بنظام نداء عام (PA) مقاوم للصدمات، ووحدات تحدث داخلي لاسلكية بأيدي طليقة في منطقة رأس البئر، الكابينة، والمضخات، ونظام كاميرات مراقبة مغلق (CCTV) مضاد للانفجار مكون من 4 قنوات لمراقبة المناطق عالية الخطورة."
+  },
+  fallArrest: {
+    titleEn: "Derrick Safety Climbing & Fall Arrestor Systems",
+    titleAr: "أنظمة التسلق الآمن ومانع السقوط لبرج الحفر (الصاري)",
+    descEn: "Features a heavy-duty vertical safety climb cable assembly with a slider sleeve lock. Includes an automatic self-retracting lifetime lanyard (fall arrestor) mounted at the crown block for personnel working on rod baskets.",
+    descAr: "تشتمل على كابل تسلق رأسي متين لضمان التسلق الآمن مع منزلق قفل أوتوماتيكي. تشتمل على جهاز مانع سقوط ذاتي السحب معلق في أعلى الصاري لحماية الفنيين العاملين على سلة توجيه قضبان الضخ (Rod Baskets)."
+  }
+};
+
+export default function App() {
+  const [lang, setLang] = useState('ar'); // Default to Arabic as requested
+  const [activeTab, setActiveTab] = useState('overview');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedComp, setSelectedComp] = useState('compMast');
+  const [maintFilter, setMaintFilter] = useState('all');
+  
+  // Checklist State Management to persist check items during session
+  const [checkedItems, setCheckedItems] = useState({});
+
+  // Real-time Field Calculator State
+  const [calcType, setCalcType] = useState('hydrostatic');
+  const [calcInputs, setCalcInputs] = useState({
+    density: 1.15,      // Specific Gravity (g/cm³)
+    depth: 1500,        // TVD (meters)
+    wellId: 6.276,      // Inches (Standard 7" casing ID)
+    rodOd: 1.0,         // Inches
+    spm: 40,            // Strokes per minute
+    linerSize: 3.0,     // Inches
+    strokeLength: 5.0   // Inches
+  });
+  const [calcResults, setCalcResults] = useState({});
+
+  // ESD Simulation State
+  const [esdTriggered, setEsdTriggered] = useState(false);
+  const [showEsdConfirm, setShowEsdConfirm] = useState(false);
+
+  const t = translations[lang];
+
+  // ==========================================
+  // CALCULATOR LOGIC
+  // ==========================================
+  const handleInputChange = (key, val) => {
+    setCalcInputs(prev => ({ ...prev, [key]: parseFloat(val) || 0 }));
+  };
+
+  const calculateFieldValues = () => {
+    if (calcType === 'hydrostatic') {
+      // Hydrostatic Pressure (Metric): P = 0.00981 * SG * Depth (m) -> MPa
+      // Conversion: 1 SG = 8.33 ppg, Depth in ft = m * 3.281, PSI = 0.052 * ppg * ft
+      const pressureMpa = 0.00981 * calcInputs.density * calcInputs.depth;
+      const pressurePsi = pressureMpa * 145.038;
+      setCalcResults({
+        mpa: pressureMpa.toFixed(2),
+        psi: pressurePsi.toFixed(0)
+      });
+    } else if (calcType === 'annular') {
+      // Annular Area = (Wellbore ID^2 - Sucker Rod OD^2) in inches
+      // Flow Rate needed. Let's assume typical flow of 250 L/min (66 GPM)
+      // Velocity (ft/min) = (24.51 * GPM) / (ID^2 - OD^2)
+      const flowRateGpm = 66.0;
+      const areaDiff = Math.pow(calcInputs.wellId, 2) - Math.pow(calcInputs.rodOd, 2);
+      if (areaDiff <= 0) {
+        setCalcResults({ velocityFtMin: 0, velocityMs: 0, unsafe: true });
+        return;
+      }
+      const velocityFtMin = (24.51 * flowRateGpm) / areaDiff;
+      const velocityMs = velocityFtMin * 0.00508;
+      setCalcResults({
+        velocityFtMin: velocityFtMin.toFixed(0),
+        velocityMs: velocityMs.toFixed(2),
+        unsafe: velocityFtMin < 120
+      });
+    } else if (calcType === 'pump') {
+      // Triplex Pump Flow Rate (L/min)
+      // Volume/stroke (barrels) = 0.000243 * Liner^2 * Stroke Length
+      // Volume/stroke (Liters) = Barrels * 158.987
+      // Q (L/min) = SPM * Volume/stroke * efficiency (assume 90%)
+      const bblPerStroke = 0.000243 * Math.pow(calcInputs.linerSize, 2) * calcInputs.strokeLength;
+      const litersPerStroke = bblPerStroke * 158.987;
+      const flowRateLpm = calcInputs.spm * litersPerStroke * 0.90;
+      const flowRateGpm = flowRateLpm * 0.264172;
+      setCalcResults({
+        lpm: flowRateLpm.toFixed(1),
+        gpm: flowRateGpm.toFixed(1)
+      });
+    }
+  };
+
+  useEffect(() => {
+    calculateFieldValues();
+  }, [calcType, calcInputs]);
+
+  // Handle Checklist items toggles
+  const handleCheckItem = (id) => {
+    setCheckedItems(prev => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const getProgress = (items) => {
+    if (!items || items.length === 0) return 0;
+    const checkedCount = items.filter(item => checkedItems[item.id]).length;
+    return Math.round((checkedCount / items.length) * 100);
+  };
+
+  // Reset current checklist tab
+  const resetChecklistTab = (keys) => {
+    const updated = { ...checkedItems };
+    keys.forEach(k => { updated[k.id] = false; });
+    setCheckedItems(updated);
+  };
+
+  // Switch between languages
+  const toggleLanguage = () => {
+    setLang(prev => (prev === 'en' ? 'ar' : 'en'));
+  };
+
+  // Trigger ESD
+  const triggerEsd = () => {
+    setEsdTriggered(true);
+    setShowEsdConfirm(false);
+  };
+
+  const resetEsd = () => {
+    setEsdTriggered(false);
+  };
+
+  // Filter maintenance schedule based on active search & frequency
+  const filteredMaint = useMemo(() => {
+    return maintenanceSchedule.filter(item => {
+      const matchInterval = maintFilter === 'all' || item.interval === maintFilter;
+      const matchSearch = searchQuery === '' || 
+        item.titleEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.titleAr.includes(searchQuery) ||
+        item.descEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.descAr.includes(searchQuery);
+      return matchInterval && matchSearch;
+    });
+  }, [maintFilter, searchQuery]);
+
+  // Filter troubleshooting fault matrix
+  const filteredFaults = useMemo(() => {
+    return troubleshootingMatrix.filter(item => {
+      if (searchQuery === '') return true;
+      return (
+        item.titleEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.titleAr.includes(searchQuery) ||
+        item.causesEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.causesAr.includes(searchQuery) ||
+        item.remedyEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.remedyAr.includes(searchQuery) ||
+        item.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.categoryAr.includes(searchQuery)
+      );
+    });
+  }, [searchQuery]);
+
+  return (
+    <div className={`min-h-screen text-slate-100 font-sans flex flex-col bg-slate-950`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+      
+      {/* ==========================================
+          TOP INDUSTRIAL HEADER & NAVIGATION
+          ========================================== */}
+      <header className="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-50 transition-all duration-300">
+        <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+          
+          {/* Logo & Platform Name */}
+          <div className="flex items-center gap-3">
+            <div className="bg-amber-500 text-slate-950 p-2 rounded-lg font-black tracking-widest text-lg flex items-center justify-center shadow-lg shadow-amber-500/20">
+              INTLEF
+            </div>
+            <div>
+              <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                {t.title}
+                <span className="text-xs bg-slate-800 text-amber-400 font-mono px-2 py-0.5 rounded-full border border-amber-500/30">XJ250DBT</span>
+              </h1>
+              <p className="text-xs text-slate-400">{t.subtitle}</p>
+            </div>
+          </div>
+
+          {/* Quick Stats & Controls */}
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Signature Proudly Displayed */}
+            <div className="bg-slate-950/80 border border-slate-800 rounded-lg px-3 py-1.5 flex items-center gap-2 text-xs">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span className="text-slate-400 font-medium">{t.designer}</span>
+            </div>
+
+            {/* Language Switcher Button */}
+            <button 
+              onClick={toggleLanguage}
+              className="bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs py-1.5 px-3 rounded-lg border border-slate-700 flex items-center gap-2 transition duration-200"
+            >
+              <Globe size={14} className="text-amber-400" />
+              {t.switchLang}
+            </button>
+
+            {/* ESD Button */}
+            <button 
+              onClick={() => esdTriggered ? resetEsd() : setShowEsdConfirm(true)}
+              className={`text-white font-bold text-xs py-1.5 px-4 rounded-lg flex items-center gap-2 transition duration-200 shadow-md ${
+                esdTriggered 
+                ? 'bg-emerald-600 hover:bg-emerald-500 animate-pulse shadow-emerald-600/20' 
+                : 'bg-red-600 hover:bg-red-500 shadow-red-600/20'
+              }`}
+            >
+              <AlertTriangle size={14} />
+              {esdTriggered ? "RESET SYSTEM" : "ESD ACTIVATION"}
+            </button>
+          </div>
+
+        </div>
+      </header>
+
+      {/* ==========================================
+          ALERTS BAR (ESD ACTIVE ALERT)
+          ========================================== */}
+      {esdTriggered && (
+        <div className="bg-red-950 border-y border-red-800 px-4 py-3 text-red-200 text-center font-bold text-sm flex items-center justify-center gap-3 animate-pulse">
+          <AlertCircle size={20} className="text-red-500 shrink-0" />
+          <span>{t.esdActivated}</span>
+        </div>
+      )}
+
+      {/* ESD Confirmation Dialog */}
+      {showEsdConfirm && (
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+          <div className="bg-slate-900 border border-red-500 rounded-xl max-w-md w-full p-6 shadow-2xl">
+            <div className="text-red-500 mb-4 flex justify-center">
+              <AlertTriangle size={48} className="animate-bounce" />
+            </div>
+            <h3 className="text-lg font-bold text-white text-center mb-2">{t.emergencyShutdown}</h3>
+            <p className="text-slate-300 text-sm text-center mb-6">{t.confirmEsd}</p>
+            <div className="flex gap-3 justify-center">
+              <button 
+                onClick={triggerEsd}
+                className="bg-red-600 hover:bg-red-500 text-white font-bold px-6 py-2 rounded-lg text-sm transition"
+              >
+                {lang === 'ar' ? 'تفعيل الإيقاف الطارئ' : 'ACTIVATE ESD'}
+              </button>
+              <button 
+                onClick={() => setShowEsdConfirm(false)}
+                className="bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold px-6 py-2 rounded-lg text-sm transition"
+              >
+                {lang === 'ar' ? 'إلغاء' : 'Cancel'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==========================================
+          MAIN DASHBOARD BODY
+          ========================================== */}
+      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
+        
+        {/* TOP STATUS ROW */}
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          
+          {/* FBU Unit Basic Specs Status Card */}
+          <div className="lg:col-span-2 bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-xl p-5 flex flex-col justify-between shadow-xl">
+            <div className="flex items-start justify-between">
+              <div>
+                <span className="text-xs text-amber-500 font-bold tracking-wider uppercase font-mono">{lang === 'ar' ? 'تطبيق محاكاة الحالة النشطة' : 'ACTIVE STATUS TELEMETRY'}</span>
+                <h2 className="text-2xl font-black text-white mt-1">XJ250DBT FLUSHBY UNIT</h2>
+                <p className="text-xs text-slate-400 mt-1">{lang === 'ar' ? 'تجمع بين وظائف الرفع، ومضخات غسيل الآبار، وتعبئة السوائل المتكاملة لتنظيف الآبار وصيانتها.' : 'Combines high hook-load hoisting, triplex circulation, wellhead BOP operations, and fluid storage.'}</p>
+              </div>
+              <span className={`text-xs px-2.5 py-1 rounded-full font-mono font-bold tracking-wider ${esdTriggered ? 'bg-red-950 text-red-400 border border-red-800' : 'bg-emerald-950 text-emerald-400 border border-emerald-800'}`}>
+                {esdTriggered ? "OFFLINE" : t.activeStatus}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-4 border-t border-slate-800/60">
+              <div className="bg-slate-900/50 p-3 rounded-lg border border-slate-800/40">
+                <span className="text-[10px] text-slate-400 block uppercase font-bold tracking-wider">{lang === 'ar' ? 'حالة السارية' : 'Mast Elevation'}</span>
+                <span className="text-sm font-black text-amber-500">{esdTriggered ? '0% (CLOSED)' : '90° (LOCKED)'}</span>
+              </div>
+              <div className="bg-slate-900/50 p-3 rounded-lg border border-slate-800/40">
+                <span className="text-[10px] text-slate-400 block uppercase font-bold tracking-wider">{lang === 'ar' ? 'ضغط المضخة' : 'Pump Pressure'}</span>
+                <span className="text-sm font-black text-amber-500">{esdTriggered ? '0 MPa' : '12.4 MPa'}</span>
+              </div>
+              <div className="bg-slate-900/50 p-3 rounded-lg border border-slate-800/40">
+                <span className="text-[10px] text-slate-400 block uppercase font-bold tracking-wider">{lang === 'ar' ? 'حمل الخطاف المطبق' : 'Active Hook Load'}</span>
+                <span className="text-sm font-black text-amber-500">{esdTriggered ? '0 Tons' : '14.2 Tons'}</span>
+              </div>
+              <div className="bg-slate-900/50 p-3 rounded-lg border border-slate-800/40">
+                <span className="text-[10px] text-slate-400 block uppercase font-bold tracking-wider">{lang === 'ar' ? 'تنبيه غاز LEL' : 'LEL Gas Level'}</span>
+                <span className="text-sm font-black text-emerald-400">{esdTriggered ? 'OFF' : '0.0 % (SAFE)'}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Documentation Information */}
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between shadow-xl relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/5 rounded-full blur-2xl"></div>
+            <div>
+              <div className="flex items-center gap-2 text-amber-400 mb-2">
+                <Info size={16} />
+                <span className="text-xs font-bold uppercase tracking-wider font-mono">{lang === 'ar' ? 'نظام مرجعي شامل' : 'COMPLETE SYSTEM DIRECTORY'}</span>
+              </div>
+              <h3 className="text-lg font-bold text-white mb-2">{lang === 'ar' ? 'دليل التشغيل والصيانة الموحد' : 'Consolidated Operating Manual'}</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                {lang === 'ar' 
+                  ? 'تم بناء هذا الدليل التفاعلي الرقمي لضمان الفهم التام لشروط تشغيل وحدة الفلوش باي. يحتوي على جميع فصول ودراسات الصيانة والتشغيل ومشاكل الحقل وفق المعايير الرسمية الموثقة.'
+                  : 'This interactive digital blueprint ensures field operators master Flushby operations, wellsite deployment safety limits, and technical routines directly compiled from official guidelines.'}
+              </p>
+            </div>
+            
+            <div className="mt-4 pt-3 border-t border-slate-800 flex justify-between items-center text-[10px] text-slate-500 font-mono">
+              <span>{lang === 'ar' ? 'النسخة: 1.0 (إنتليف)' : 'Ver 1.0 (INTLEF)'}</span>
+              <span>2025 - 2026</span>
+            </div>
+          </div>
+
+        </section>
+
+        {/* INTERACTIVE NAVIGATION TABS */}
+        <nav className="flex flex-wrap gap-2 border-b border-slate-800 pb-2">
+          {[
+            { id: 'overview', label: t.overview, icon: Activity },
+            { id: 'schematic', label: t.schematic, icon: Layers },
+            { id: 'operations', label: t.operations, icon: BookOpen },
+            { id: 'maintenance', label: t.maintenance, icon: Wrench },
+            { id: 'troubleshooting', label: t.troubleshooting, icon: AlertTriangle },
+            { id: 'safetySys', label: t.safetySys, icon: Shield },
+            { id: 'calculator', label: t.calculator, icon: Calculator }
+          ].map(tab => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-bold transition duration-200 ${
+                  active 
+                  ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/15' 
+                  : 'bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-850 border border-slate-800/80'
+                }`}
+              >
+                <Icon size={14} />
+                {tab.label}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* SEARCH BAR FOR SPECIFIC SECTIONS */}
+        {(activeTab === 'maintenance' || activeTab === 'troubleshooting') && (
+          <div className="bg-slate-900 p-3 rounded-xl border border-slate-800 flex items-center gap-2">
+            <Search size={18} className="text-slate-500" />
+            <input 
+              type="text" 
+              placeholder={t.searchPlaceholder}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="bg-transparent border-none outline-none text-xs text-white w-full placeholder-slate-500"
+            />
+            {searchQuery && (
+              <button onClick={() => setSearchQuery('')} className="text-xs text-slate-500 hover:text-white px-2">
+                {lang === 'ar' ? 'مسح' : 'Clear'}
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* ==========================================
+            TAB CONTENT: OVERVIEW
+            ========================================== */}
+        {activeTab === 'overview' && (
+          <div className="flex flex-col gap-6 animate-fadeIn">
+            
+            {/* Technical Specifications Grid */}
+            <div>
+              <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4 font-mono">{t.technicalSpecs}</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {specData.map(spec => {
+                  const Icon = spec.icon;
+                  return (
+                    <div key={spec.id} className="bg-slate-900 border border-slate-800 rounded-xl p-5 flex items-center gap-4 hover:border-slate-700 transition duration-300">
+                      <div className={`p-3 rounded-lg bg-gradient-to-br ${spec.color} text-slate-950`}>
+                        <Icon size={20} />
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-500 block uppercase font-bold tracking-wider">{t[spec.id]}</span>
+                        <span className="text-lg font-black text-white">{spec.value}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Quick Summary of Flushby Unit */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-2">
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
+                <h4 className="text-md font-bold text-white mb-3 flex items-center gap-2">
+                  <span className="w-1.5 h-3 bg-amber-500 rounded-full"></span>
+                  {lang === 'ar' ? 'تمهيد الدليل والوظائف الأساسية للوحدة' : 'Manual Preface & Primary Rig Design'}
+                </h4>
+                <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                  {lang === 'ar' 
+                    ? 'يعتبر هذا الدليل ركيزة تشغيلية هامة لإرشاد الفنيين لطرق الاستخدام الأمثل والصيانة لوحدة صيانة وغسيل الآبار السريعة (FBU) طراز XJ250DBT. يجب تداول هذا المستند والتدريب عليه بدقة لضمان امتثال كافة المقاولين والأفراد لقواعد الأمان والتحكم برأس البئر.'
+                    : 'This operation maintenance manual is a critical guide providing direction on operating and maintaining the Flush-By Unit (FBU) model XJ250DBT. It must be utilized by client and contractor crews to guarantee structural compliance and safe well intervention.'}
+                </p>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  {lang === 'ar'
+                    ? 'الوحدة معدة لتوفير خدمات سريعة ومرنة لتبديل قضبان الضخ (Sucker Rods)، وفحص وإصلاح المضخات الغاطسة وقضبان الضخ الميكانيكية، وتدوير وتنظيف رمال قاع الآبار لمنع التكتل وزيادة إنتاجية الآبار النفطية.'
+                    : 'The unit is engineered to provide fast-turnaround sucker rod tripping, continuous well circulation, progressive cavity pump servicing, and rapid wellbore cleanouts of heavy oil sand sediments.'}
+                </p>
+              </div>
+
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col justify-between">
+                <div>
+                  <h4 className="text-md font-bold text-white mb-3 flex items-center gap-2">
+                    <span className="w-1.5 h-3 bg-amber-500 rounded-full"></span>
+                    {lang === 'ar' ? 'الرموز والمصطلحات المعتمدة لتدفق العمل' : 'Standard Oilfield Operational Terms'}
+                  </h4>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-slate-950/60 p-2.5 rounded border border-slate-800/80">
+                      <span className="text-[10px] text-amber-500 block font-mono font-bold">FBU</span>
+                      <span className="text-xs text-slate-300 font-bold">{lang === 'ar' ? 'وحدة فلوش باي' : 'Flushby Unit'}</span>
+                    </div>
+                    <div className="bg-slate-950/60 p-2.5 rounded border border-slate-800/80">
+                      <span className="text-[10px] text-amber-500 block font-mono font-bold">BOP</span>
+                      <span className="text-xs text-slate-300 font-bold">{lang === 'ar' ? 'مانع الانفجار' : 'Blowout Preventer'}</span>
+                    </div>
+                    <div className="bg-slate-950/60 p-2.5 rounded border border-slate-800/80">
+                      <span className="text-[10px] text-amber-500 block font-mono font-bold">HPU</span>
+                      <span className="text-xs text-slate-300 font-bold">{lang === 'ar' ? 'وحدة هيدروليكية' : 'Hydraulic Power Unit'}</span>
+                    </div>
+                    <div className="bg-slate-950/60 p-2.5 rounded border border-slate-800/80">
+                      <span className="text-[10px] text-amber-500 block font-mono font-bold">LEL</span>
+                      <span className="text-xs text-slate-300 font-bold">{lang === 'ar' ? 'الحد الأدنى للانفجار' : 'Lower Explosive Limit'}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-amber-950/40 border border-amber-800/50 p-3 rounded-lg flex items-start gap-2.5 mt-4">
+                  <AlertTriangle className="text-amber-500 shrink-0" size={16} />
+                  <p className="text-[10px] text-amber-300 leading-tight">
+                    {lang === 'ar' 
+                      ? 'تحذير سلامة: يمنع تجاوز حدود الحمولة القصوى المحددة على الخطاف (25 طن) لتفادي الانحناء الهيكلي للصاري أو تلف أسلاك وجنزير سحب ملف الرفع.'
+                      : 'SAFETY WARNING: Never exceed the structural hook capacity limit of 25 Tons. Overloading risks severe mechanical fatigue or sudden hoist line failure.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        )}
+
+        {/* ==========================================
+            TAB CONTENT: SCHEMATIC (ANATOMY)
+            ========================================== */}
+        {activeTab === 'schematic' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fadeIn">
+            
+            {/* Left: Rig Illustration Blueprint (SVG Interactive) */}
+            <div className="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col justify-between shadow-xl">
+              <div>
+                <h3 className="text-lg font-bold text-white mb-1">{t.anatomyTitle}</h3>
+                <p className="text-xs text-slate-400 mb-6">{t.anatomySubtitle}</p>
+              </div>
+
+              {/* Rig Interactive SVG Model */}
+              <div className="flex justify-center items-center py-6 bg-slate-950 rounded-xl border border-slate-800/80 relative">
+                <svg viewBox="0 0 500 400" className="w-full max-w-lg h-auto">
+                  {/* Grid Lines for oilfield aesthetic */}
+                  <defs>
+                    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(51, 65, 85, 0.2)" strokeWidth="1"/>
+                    </pattern>
+                  </defs>
+                  <rect width="100%" height="100%" fill="url(#grid)" />
+
+                  {/* Ground Level */}
+                  <line x1="10" y1="360" x2="490" y2="360" stroke="#475569" strokeWidth="4" strokeLinecap="round" />
+                  
+                  {/* Wellhead & BOP Block */}
+                  <g className="cursor-pointer" onClick={() => setSelectedComp('compBop')}>
+                    {/* Wellhead Line */}
+                    <rect x="420" y="320" width="30" height="40" fill={selectedComp === 'compBop' ? '#F59E0B' : '#475569'} className="transition-all duration-300" />
+                    {/* BOP Rams */}
+                    <rect x="410" y="295" width="50" height="25" rx="2" fill={selectedComp === 'compBop' ? '#D97706' : '#64748B'} className="transition-all duration-300" />
+                    <circle cx="435" cy="307" r="4" fill="#020617" />
+                    {/* Flanges */}
+                    <line x1="405" y1="320" x2="465" y2="320" stroke="#334155" strokeWidth="3" />
+                    <line x1="405" y1="295" x2="465" y2="295" stroke="#334155" strokeWidth="3" />
+                    <text x="435" y="285" fill="#94A3B8" fontSize="8" textAnchor="middle" className="font-mono">BOP</text>
+                  </g>
+
+                  {/* Carrier/Chassis Truck Layout */}
+                  <g>
+                    {/* Cab */}
+                    <path d="M 60 300 L 100 300 L 120 320 L 120 350 L 60 350 Z" fill="#1E293B" stroke="#334155" strokeWidth="2" />
+                    {/* Window */}
+                    <path d="M 85 305 L 100 305 L 112 320 L 85 320 Z" fill="#38BDF8" opacity="0.3" />
+                    {/* Truck Bed / Chassis frame */}
+                    <rect x="120" y="320" width="220" height="30" fill="#1E293B" stroke="#334155" strokeWidth="2" />
+                    
+                    {/* Wheels */}
+                    <circle cx="90" cy="350" r="15" fill="#0F172A" stroke="#475569" strokeWidth="3" />
+                    <circle cx="90" cy="350" r="6" fill="#334155" />
+                    <circle cx="160" cy="350" r="15" fill="#0F172A" stroke="#475569" strokeWidth="3" />
+                    <circle cx="160" cy="350" r="6" fill="#334155" />
+                    <circle cx="200" cy="350" r="15" fill="#0F172A" stroke="#475569" strokeWidth="3" />
+                    <circle cx="200" cy="350" r="6" fill="#334155" />
+                    <circle cx="290" cy="350" r="15" fill="#0F172A" stroke="#475569" strokeWidth="3" />
+                    <circle cx="290" cy="350" r="6" fill="#334155" />
+                  </g>
+
+                  {/* Hydraulic Stabilizer Outriggers */}
+                  <g className="cursor-pointer" onClick={() => setSelectedComp('compHpu')}>
+                    <rect x="135" y="335" width="10" height="25" fill={selectedComp === 'compHpu' ? '#F59E0B' : '#475569'} />
+                    <rect x="315" y="335" width="10" height="25" fill={selectedComp === 'compHpu' ? '#F59E0B' : '#475569'} />
+                    <line x1="125" y1="360" x2="155" y2="360" stroke="#64748B" strokeWidth="3" />
+                    <line x1="305" y1="360" x2="335" y2="360" stroke="#64748B" strokeWidth="3" />
+                  </g>
+
+                  {/* Telescopic Mast Assembly */}
+                  <g className="cursor-pointer" onClick={() => setSelectedComp('compMast')}>
+                    {/* Main lower section mast */}
+                    <line x1="330" y1="330" x2="410" y2="100" stroke={selectedComp === 'compMast' ? '#F59E0B' : '#64748B'} strokeWidth="10" strokeLinecap="round" className="transition-all duration-300" />
+                    {/* Inner telescopic section */}
+                    <line x1="410" y1="100" x2="435" y2="30" stroke={selectedComp === 'compMast' ? '#D97706' : '#94A3B8'} strokeWidth="6" strokeLinecap="round" className="transition-all duration-300" />
+                    {/* Lattice structure lines for derrick look */}
+                    <line x1="330" y1="330" x2="410" y2="100" stroke="#1E293B" strokeWidth="1.5" strokeDasharray="3,3" />
+                    {/* Crown Block Sheaves */}
+                    <circle cx="435" cy="30" r="8" fill="#475569" stroke={selectedComp === 'compMast' ? '#F59E0B' : '#334155'} strokeWidth="2" />
+                    <circle cx="435" cy="30" r="3" fill="#020617" />
+                    
+                    {/* Guy lines */}
+                    <line x1="435" y1="30" x2="210" y2="320" stroke="#475569" strokeWidth="1" strokeDasharray="2,2" />
+                    <line x1="435" y1="30" x2="480" y2="360" stroke="#475569" strokeWidth="1" strokeDasharray="2,2" />
+                  </g>
+
+                  {/* Winch Drawworks Block */}
+                  <g className="cursor-pointer" onClick={() => setSelectedComp('compDrawworks')}>
+                    <rect x="250" y="295" width="45" height="25" rx="3" fill={selectedComp === 'compDrawworks' ? '#F59E0B' : '#334155'} stroke="#475569" strokeWidth="2" className="transition-all duration-300" />
+                    <circle cx="272" cy="307" r="8" fill="#1E293B" stroke="#475569" />
+                    {/* Hoist line to crown */}
+                    <line x1="272" y1="307" x2="435" y2="30" stroke="#94A3B8" strokeWidth="1.5" />
+                    {/* Hoist line down to Well center */}
+                    <line x1="435" y1="30" x2="435" y2="290" stroke="#94A3B8" strokeWidth="1.5" />
+                    <text x="272" y="287" fill="#94A3B8" fontSize="8" textAnchor="middle" className="font-mono">WINCH</text>
+                  </g>
+
+                  {/* Triplex Pump Unit */}
+                  <g className="cursor-pointer" onClick={() => setSelectedComp('compPump')}>
+                    <rect x="145" y="295" width="45" height="25" rx="3" fill={selectedComp === 'compPump' ? '#F59E0B' : '#334155'} stroke="#475569" strokeWidth="2" className="transition-all duration-300" />
+                    <rect x="180" y="300" width="15" height="15" fill={selectedComp === 'compPump' ? '#D97706' : '#64748B'} />
+                    <circle cx="155" cy="307" r="5" fill="#1E293B" />
+                    <circle cx="168" cy="307" r="5" fill="#1E293B" />
+                    {/* HP Line connecting to BOP area */}
+                    <path d="M 190 307 L 220 307 L 220 325 L 410 325" fill="none" stroke="#D97706" strokeWidth="2" strokeDasharray="3,1" />
+                    <text x="168" y="287" fill="#94A3B8" fontSize="8" textAnchor="middle" className="font-mono">PUMP</text>
+                  </g>
+
+                  {/* Fluid Tanks Area */}
+                  <g className="cursor-pointer" onClick={() => setSelectedComp('compTanks')}>
+                    <rect x="30" y="320" width="45" height="30" rx="2" fill={selectedComp === 'compTanks' ? '#F59E0B' : '#1E293B'} stroke="#334155" strokeWidth="2" className="transition-all duration-300" />
+                    {/* Tank liquid level representation */}
+                    <rect x="32" y="335" width="41" height="13" fill="#0284C7" opacity="0.6" />
+                    <text x="52" y="315" fill="#94A3B8" fontSize="8" textAnchor="middle" className="font-mono">TANK</text>
+                  </g>
+
+                  {/* Operator Cabin */}
+                  <g className="cursor-pointer" onClick={() => setSelectedComp('compCabin')}>
+                    <rect x="315" y="290" width="30" height="30" rx="3" fill={selectedComp === 'compCabin' ? '#F59E0B' : '#334155'} stroke="#475569" strokeWidth="2" />
+                    <rect x="320" y="295" width="15" height="12" fill="#38BDF8" opacity="0.4" />
+                    <circle cx="330" cy="312" r="3" fill="#F59E0B" />
+                  </g>
+
+                </svg>
+              </div>
+
+              <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs">
+                <span className="font-bold text-amber-500 block mb-1">💡 {lang === 'ar' ? 'تلميح تفاعلي:' : 'Interactive Hint:'}</span>
+                <p className="text-slate-400">
+                  {lang === 'ar' 
+                    ? 'الخطوط البرتقالية المتقطعة تمثل خطوط الأنابيب عالية الضغط لتدفق سوائل تنظيف الرمال. الخط الفضي يمثل كابل سلك الرفع الفولاذي الرئيسي من ملف الرفع الميكانيكي (Drawworks) عابراً بكرة التاج العليا.'
+                    : 'The dotted orange pathways represent the high-pressure fluid circulation lines. The silver solid lines depict the main steel wire rope running from the main hoisting winch drum to the mast crown sheave.'}
+                </p>
+              </div>
+            </div>
+
+            {/* Right: Technical Metadata Panel */}
+            <div className="lg:col-span-5 flex flex-col gap-4">
+              
+              {/* Components List Selector */}
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <span className="text-[10px] text-slate-500 block uppercase font-bold tracking-wider mb-2 font-mono">{lang === 'ar' ? 'فهرس مكونات المعدة' : 'RIG COMPONENT DIRECTORY'}</span>
+                <div className="flex flex-col gap-1.5">
+                  {[
+                    { id: 'compMast', label: lang === 'ar' ? t.compMast : 'Mast Structure' },
+                    { id: 'compDrawworks', label: lang === 'ar' ? t.compDrawworks : 'Hoisting Drawworks' },
+                    { id: 'compPump', label: lang === 'ar' ? t.compPump : 'Triplex Flushing Pump' },
+                    { id: 'compBop', label: lang === 'ar' ? t.compBop : 'Wellhead BOP Stack' },
+                    { id: 'compHpu', label: lang === 'ar' ? t.compHpu : 'Central HPU Station' },
+                    { id: 'compCabin', label: lang === 'ar' ? t.compCabin : 'Control Cabin' },
+                    { id: 'compTanks', label: lang === 'ar' ? t.compTanks : 'Fluid Storage Tanks' }
+                  ].map(item => (
+                    <button
+                      key={item.id}
+                      onClick={() => setSelectedComp(item.id)}
+                      className={`w-full text-right p-2 rounded text-xs font-bold transition flex items-center justify-between ${
+                        lang === 'ar' ? 'text-right' : 'text-left'
+                      } ${
+                        selectedComp === item.id 
+                        ? 'bg-amber-500 text-slate-950 font-black' 
+                        : 'bg-slate-950 text-slate-400 hover:text-white hover:bg-slate-900'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <ArrowRight size={12} className={lang === 'ar' ? 'rotate-180' : ''} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Detail Card for Selected Component */}
+              {selectedComp && anatomyDetails[selectedComp] && (
+                <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl flex-1 flex flex-col justify-between">
+                  <div>
+                    <span className="text-xs text-amber-500 font-mono font-bold tracking-widest block mb-2">
+                      {selectedComp.toUpperCase()} TECHNICAL GUIDELINE
+                    </span>
+                    <h4 className="text-xl font-bold text-white mb-3">
+                      {lang === 'ar' ? anatomyDetails[selectedComp].titleAr : anatomyDetails[selectedComp].titleEn}
+                    </h4>
+                    <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                      {lang === 'ar' ? anatomyDetails[selectedComp].descAr : anatomyDetails[selectedComp].descEn}
+                    </p>
+
+                    <div className="bg-slate-950 p-3 rounded border border-slate-800 mb-4">
+                      <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider mb-1">{lang === 'ar' ? 'القدرات الفنية ومؤشرات الأداء' : 'PERFORMANCE LIMITATIONS'}</span>
+                      <p className="text-xs text-amber-400 font-mono">
+                        {lang === 'ar' ? anatomyDetails[selectedComp].specsAr : anatomyDetails[selectedComp].specsEn}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="bg-red-950/30 border border-red-900/50 p-4 rounded-lg flex items-start gap-2.5">
+                    <Shield size={16} className="text-red-500 shrink-0 mt-0.5" />
+                    <div>
+                      <span className="text-[10px] text-red-400 font-bold uppercase block tracking-wider mb-0.5">{lang === 'ar' ? 'بروتوكول السلامة والتحكم' : 'CRITICAL SAFETY GUARDRAIL'}</span>
+                      <p className="text-xs text-slate-300 leading-tight">
+                        {lang === 'ar' ? anatomyDetails[selectedComp].safetyAr : anatomyDetails[selectedComp].safetyEn}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+            </div>
+
+          </div>
+        )}
+
+        {/* ==========================================
+            TAB CONTENT: OPERATIONS CHECKLIST
+            ========================================== */}
+        {activeTab === 'operations' && (
+          <div className="flex flex-col gap-6 animate-fadeIn">
+            
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
+              <h3 className="text-lg font-bold text-white mb-1">{t.checklistTitle}</h3>
+              <p className="text-xs text-slate-400">{t.checklistSubtitle}</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              
+              {/* Box 1: Rig Up */}
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+                      {t.checklistRigUp}
+                    </h4>
+                    <span className="text-xs text-slate-500 font-mono font-bold">{getProgress(operationalChecklists.checklistRigUp)}%</span>
+                  </div>
+                  
+                  {/* Progress Bar */}
+                  <div className="w-full bg-slate-950 h-1.5 rounded-full mb-4 overflow-hidden">
+                    <div 
+                      className="bg-amber-500 h-full transition-all duration-300"
+                      style={{ width: `${getProgress(operationalChecklists.checklistRigUp)}%` }}
+                    ></div>
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    {operationalChecklists.checklistRigUp.map((item, index) => (
+                      <div 
+                        key={item.id}
+                        onClick={() => handleCheckItem(item.id)}
+                        className={`p-3 rounded-lg border text-xs cursor-pointer transition flex items-start gap-3 ${
+                          checkedItems[item.id] 
+                          ? 'bg-slate-950 border-amber-500/50 text-slate-400' 
+                          : 'bg-slate-950/40 border-slate-800/80 hover:border-slate-700 text-slate-200'
+                        }`}
+                      >
+                        <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 mt-0.5 ${
+                          checkedItems[item.id] ? 'bg-amber-500 border-amber-500 text-slate-950' : 'border-slate-700'
+                        }`}>
+                          {checkedItems[item.id] && <CheckCircle size={12} />}
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-slate-500 block font-mono mb-0.5">STEP {index + 1}</span>
+                          <p>{lang === 'ar' ? item.ar : item.en}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <button 
+                  onClick={() => resetChecklistTab(operationalChecklists.checklistRigUp)}
+                  className="mt-4 text-xs text-slate-500 hover:text-white flex items-center gap-1.5 justify-center py-1.5 bg-slate-950 rounded border border-slate-850"
+                >
+                  <RefreshCw size={12} />
+                  {t.resetChecklist}
+                </button>
+              </div>
+
+              {/* Box 2: Mast Raising */}
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+                      {t.checklistMast}
+                    </h4>
+                    <span className="text-xs text-slate-500 font-mono font-bold">{getProgress(operationalChecklists.checklistMast)}%</span>
+                  </div>
+                  
+                  {/* Progress Bar */}
+                  <div className="w-full bg-slate-950 h-1.5 rounded-full mb-4 overflow-hidden">
+                    <div 
+                      className="bg-amber-500 h-full transition-all duration-300"
+                      style={{ width: `${getProgress(operationalChecklists.checklistMast)}%` }}
+                    ></div>
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    {operationalChecklists.checklistMast.map((item, index) => (
+                      <div 
+                        key={item.id}
+                        onClick={() => handleCheckItem(item.id)}
+                        className={`p-3 rounded-lg border text-xs cursor-pointer transition flex items-start gap-3 ${
+                          checkedItems[item.id] 
+                          ? 'bg-slate-950 border-amber-500/50 text-slate-400' 
+                          : 'bg-slate-950/40 border-slate-800/80 hover:border-slate-700 text-slate-200'
+                        }`}
+                      >
+                        <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 mt-0.5 ${
+                          checkedItems[item.id] ? 'bg-amber-500 border-amber-500 text-slate-950' : 'border-slate-700'
+                        }`}>
+                          {checkedItems[item.id] && <CheckCircle size={12} />}
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-slate-500 block font-mono mb-0.5">STEP {index + 1}</span>
+                          <p>{lang === 'ar' ? item.ar : item.en}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <button 
+                  onClick={() => resetChecklistTab(operationalChecklists.checklistMast)}
+                  className="mt-4 text-xs text-slate-500 hover:text-white flex items-center gap-1.5 justify-center py-1.5 bg-slate-950 rounded border border-slate-850"
+                >
+                  <RefreshCw size={12} />
+                  {t.resetChecklist}
+                </button>
+              </div>
+
+              {/* Box 3: Flushing & Circulation */}
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+                      {t.checklistFlushing}
+                    </h4>
+                    <span className="text-xs text-slate-500 font-mono font-bold">{getProgress(operationalChecklists.checklistFlushing)}%</span>
+                  </div>
+                  
+                  {/* Progress Bar */}
+                  <div className="w-full bg-slate-950 h-1.5 rounded-full mb-4 overflow-hidden">
+                    <div 
+                      className="bg-amber-500 h-full transition-all duration-300"
+                      style={{ width: `${getProgress(operationalChecklists.checklistFlushing)}%` }}
+                    ></div>
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    {operationalChecklists.checklistFlushing.map((item, index) => (
+                      <div 
+                        key={item.id}
+                        onClick={() => handleCheckItem(item.id)}
+                        className={`p-3 rounded-lg border text-xs cursor-pointer transition flex items-start gap-3 ${
+                          checkedItems[item.id] 
+                          ? 'bg-slate-950 border-amber-500/50 text-slate-400' 
+                          : 'bg-slate-950/40 border-slate-800/80 hover:border-slate-700 text-slate-200'
+                        }`}
+                      >
+                        <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 mt-0.5 ${
+                          checkedItems[item.id] ? 'bg-amber-500 border-amber-500 text-slate-950' : 'border-slate-700'
+                        }`}>
+                          {checkedItems[item.id] && <CheckCircle size={12} />}
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-slate-500 block font-mono mb-0.5">STEP {index + 1}</span>
+                          <p>{lang === 'ar' ? item.ar : item.en}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <button 
+                  onClick={() => resetChecklistTab(operationalChecklists.checklistFlushing)}
+                  className="mt-4 text-xs text-slate-500 hover:text-white flex items-center gap-1.5 justify-center py-1.5 bg-slate-950 rounded border border-slate-850"
+                >
+                  <RefreshCw size={12} />
+                  {t.resetChecklist}
+                </button>
+              </div>
+
+              {/* Box 4: Rig Down */}
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+                      {t.checklistRigDown}
+                    </h4>
+                    <span className="text-xs text-slate-500 font-mono font-bold">{getProgress(operationalChecklists.checklistRigDown)}%</span>
+                  </div>
+                  
+                  {/* Progress Bar */}
+                  <div className="w-full bg-slate-950 h-1.5 rounded-full mb-4 overflow-hidden">
+                    <div 
+                      className="bg-amber-500 h-full transition-all duration-300"
+                      style={{ width: `${getProgress(operationalChecklists.checklistRigDown)}%` }}
+                    ></div>
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    {operationalChecklists.checklistRigDown.map((item, index) => (
+                      <div 
+                        key={item.id}
+                        onClick={() => handleCheckItem(item.id)}
+                        className={`p-3 rounded-lg border text-xs cursor-pointer transition flex items-start gap-3 ${
+                          checkedItems[item.id] 
+                          ? 'bg-slate-950 border-amber-500/50 text-slate-400' 
+                          : 'bg-slate-950/40 border-slate-800/80 hover:border-slate-700 text-slate-200'
+                        }`}
+                      >
+                        <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 mt-0.5 ${
+                          checkedItems[item.id] ? 'bg-amber-500 border-amber-500 text-slate-950' : 'border-slate-700'
+                        }`}>
+                          {checkedItems[item.id] && <CheckCircle size={12} />}
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-slate-500 block font-mono mb-0.5">STEP {index + 1}</span>
+                          <p>{lang === 'ar' ? item.ar : item.en}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <button 
+                  onClick={() => resetChecklistTab(operationalChecklists.checklistRigDown)}
+                  className="mt-4 text-xs text-slate-500 hover:text-white flex items-center gap-1.5 justify-center py-1.5 bg-slate-950 rounded border border-slate-850"
+                >
+                  <RefreshCw size={12} />
+                  {t.resetChecklist}
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+        )}
+
+        {/* ==========================================
+            TAB CONTENT: MAINTENANCE SCHEDULE
+            ========================================== */}
+        {activeTab === 'maintenance' && (
+          <div className="flex flex-col gap-6 animate-fadeIn">
+            
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div>
+                <h3 className="text-lg font-bold text-white mb-1">{t.maintenanceTitle}</h3>
+                <p className="text-xs text-slate-400">{t.maintenanceSubtitle}</p>
+              </div>
+
+              {/* Maintenance Interval Filters */}
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { id: 'all', label: t.all },
+                  { id: 'daily', label: t.daily },
+                  { id: 'weekly', label: t.weekly },
+                  { id: 'monthly', label: t.monthly },
+                  { id: 'yearly', label: t.yearly }
+                ].map(filter => (
+                  <button
+                    key={filter.id}
+                    onClick={() => setMaintFilter(filter.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                      maintFilter === filter.id 
+                      ? 'bg-amber-500 text-slate-950' 
+                      : 'bg-slate-950 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {filter.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Maintenance Timelines Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {filteredMaint.length > 0 ? (
+                filteredMaint.map(item => (
+                  <div key={item.id} className="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-[10px] bg-slate-950 text-amber-500 font-mono font-bold px-2 py-0.5 rounded border border-amber-500/20">
+                          {t[item.interval]}
+                        </span>
+                        <span className="text-[10px] text-slate-500 font-mono font-bold">
+                          {item.component.toUpperCase()}
+                        </span>
+                      </div>
+                      <h4 className="text-sm font-bold text-white mb-2">
+                        {lang === 'ar' ? item.titleAr : item.titleEn}
+                      </h4>
+                      <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                        {lang === 'ar' ? item.descAr : item.descEn}
+                      </p>
+                    </div>
+
+                    <div className="bg-slate-950/60 p-2 rounded text-[10px] text-slate-400 flex items-center gap-1.5">
+                      <Clock size={12} className="text-amber-500" />
+                      <span>{lang === 'ar' ? 'يتطلب توثيق الملاحظات في سجل الوردية اليومي.' : 'Requires recording parameters in the daily derrick log.'}</span>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="col-span-2 text-center py-12 text-slate-500 text-xs bg-slate-900 rounded-xl border border-dashed border-slate-800">
+                  {lang === 'ar' ? 'لا توجد مهام صيانة تطابق شروط البحث.' : 'No maintenance tasks match your filters.'}
+                </div>
+              )}
+            </div>
+
+          </div>
+        )}
+
+        {/* ==========================================
+            TAB CONTENT: TROUBLESHOOTING
+            ========================================== */}
+        {activeTab === 'troubleshooting' && (
+          <div className="flex flex-col gap-6 animate-fadeIn">
+            
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
+              <h3 className="text-lg font-bold text-white mb-1">{t.troubleTitle}</h3>
+              <p className="text-xs text-slate-400">{t.troubleSubtitle}</p>
+            </div>
+
+            <div className="flex flex-col gap-4">
+              {filteredFaults.length > 0 ? (
+                filteredFaults.map(fault => (
+                  <div key={fault.id} className="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3 mb-4">
+                      <div className="flex items-center gap-2">
+                        <span className={`w-2.5 h-2.5 rounded-full ${
+                          fault.severity === 'emergency' 
+                          ? 'bg-red-500 animate-pulse' 
+                          : fault.severity === 'high' 
+                          ? 'bg-orange-500' 
+                          : 'bg-yellow-500'
+                        }`}></span>
+                        <h4 className="text-sm font-bold text-white">
+                          {lang === 'ar' ? fault.titleAr : fault.titleEn}
+                        </h4>
+                      </div>
+
+                      <div className="flex items-center gap-2 text-xs font-mono">
+                        <span className="text-slate-500">{lang === 'ar' ? fault.categoryAr : fault.category}</span>
+                        <span className={`px-2 py-0.5 rounded font-bold uppercase text-[10px] ${
+                          fault.severity === 'emergency' 
+                          ? 'bg-red-950 text-red-400 border border-red-800' 
+                          : fault.severity === 'high' 
+                          ? 'bg-orange-950 text-orange-400 border border-orange-800' 
+                          : 'bg-yellow-950 text-yellow-400 border border-yellow-800'
+                        }`}>
+                          {t[fault.severity] || fault.severity}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="bg-slate-950/50 p-3 rounded-lg border border-slate-800/40">
+                        <span className="text-[10px] text-red-400 font-bold block uppercase tracking-wider mb-1">{t.causes}</span>
+                        <p className="text-xs text-slate-300 leading-relaxed">
+                          {lang === 'ar' ? fault.causesAr : fault.causesEn}
+                        </p>
+                      </div>
+
+                      <div className="bg-slate-950/50 p-3 rounded-lg border border-slate-800/40">
+                        <span className="text-[10px] text-emerald-400 font-bold block uppercase tracking-wider mb-1">{t.remedy}</span>
+                        <p className="text-xs text-slate-300 leading-relaxed">
+                          {lang === 'ar' ? fault.remedyAr : fault.remedyEn}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center py-12 text-slate-500 text-xs bg-slate-900 rounded-xl border border-dashed border-slate-800">
+                  {lang === 'ar' ? 'لا توجد أعطال تطابق معايير البحث الحالية.' : 'No faults match the current search terms.'}
+                </div>
+              )}
+            </div>
+
+          </div>
+        )}
+
+        {/* ==========================================
+            TAB CONTENT: SAFETY & COMMUNICATIONS
+            ========================================== */}
+        {activeTab === 'safetySys' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fadeIn">
+            
+            {/* Left Column: Safety Cards */}
+            <div className="lg:col-span-8 flex flex-col gap-4">
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
+                <h3 className="text-lg font-bold text-white mb-1">{t.safetyTitle}</h3>
+                <p className="text-xs text-slate-400">{t.safetySubtitle}</p>
+              </div>
+
+              {/* Box 1: Wind Anemometer */}
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
+                <div className="flex items-center gap-3 mb-3 text-amber-500">
+                  <Wind size={20} />
+                  <h4 className="text-sm font-bold text-white">{safetySystemsData.windDevice.titleEn} / {safetySystemsData.windDevice.titleAr}</h4>
+                </div>
+                <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                  {lang === 'ar' ? safetySystemsData.windDevice.descAr : safetySystemsData.windDevice.descEn}
+                </p>
+                <div className="bg-red-950/40 border border-red-800/50 p-3.5 rounded-lg">
+                  <span className="text-[10px] text-red-400 font-bold uppercase tracking-wider block mb-1">{lang === 'ar' ? 'الحدود الحرجة للرياح' : 'CRITICAL WIND TOLERANCE'}</span>
+                  <p className="text-xs text-slate-200">
+                    {lang === 'ar' ? safetySystemsData.windDevice.limitsAr : safetySystemsData.windDevice.limitsEn}
+                  </p>
+                </div>
+              </div>
+
+              {/* Box 2: Gas Detection */}
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
+                <div className="flex items-center gap-3 mb-3 text-red-500">
+                  <Flame size={20} />
+                  <h4 className="text-sm font-bold text-white">{safetySystemsData.gasMonitor.titleEn} / {safetySystemsData.gasMonitor.titleAr}</h4>
+                </div>
+                <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                  {lang === 'ar' ? safetySystemsData.gasMonitor.descAr : safetySystemsData.gasMonitor.descEn}
+                </p>
+                <div className="bg-red-950/40 border border-red-800/50 p-3.5 rounded-lg">
+                  <span className="text-[10px] text-red-400 font-bold uppercase tracking-wider block mb-1">{lang === 'ar' ? 'إجراءات الإنذار والتركيز السام' : 'TOXIC ATMOSPHERE ACTION PLAN'}</span>
+                  <p className="text-xs text-slate-200">
+                    {lang === 'ar' ? safetySystemsData.gasMonitor.limitsAr : safetySystemsData.gasMonitor.limitsEn}
+                  </p>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Right Column: Communication & Fall Arrestors */}
+            <div className="lg:col-span-4 flex flex-col gap-4">
+              
+              {/* CCTV & Intercom */}
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <h4 className="text-sm font-bold text-white mb-2 flex items-center gap-2">
+                  <Sliders size={16} className="text-amber-500" />
+                  {lang === 'ar' ? 'شبكة الاتصالات والكاميرات' : 'CCTV & Hands-Free Comms'}
+                </h4>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  {lang === 'ar' ? safetySystemsData.commSystem.descAr : safetySystemsData.commSystem.descEn}
+                </p>
+              </div>
+
+              {/* Fall Arrestor System */}
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <h4 className="text-sm font-bold text-white mb-2 flex items-center gap-2">
+                  <Shield size={16} className="text-amber-500" />
+                  {lang === 'ar' ? 'أنظمة مكافحة السقوط والتسلق' : 'Fall Prevention Rigging'}
+                </h4>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  {lang === 'ar' ? safetySystemsData.fallArrest.descAr : safetySystemsData.fallArrest.descEn}
+                </p>
+              </div>
+
+              {/* Chemical Shower Section */}
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <h4 className="text-sm font-bold text-white mb-2 flex items-center gap-2">
+                  <Droplet size={16} className="text-blue-500" />
+                  {lang === 'ar' ? 'مغسلة كيميائية ودش الطوارئ' : 'Emergency Chemical Shower'}
+                </h4>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  {lang === 'ar' 
+                    ? 'محطة دش الغسيل الكيميائي وغسيل العيون للطوارئ مثبتة في جانب شاسيه الوحدة مع تغذية ضغط مستمر للتعامل الفوري مع أي انسكابات لسوائل الإكمال الحمضية.'
+                    : 'The on-board chemical eye-wash and full drench shower station is installed on the side carrier frame, providing immediate decontamination during corrosive fluid handling.'}
+                </p>
+              </div>
+
+            </div>
+
+          </div>
+        )}
+
+        {/* ==========================================
+            TAB CONTENT: WELL SITE CALCULATOR
+            ========================================== */}
+        {activeTab === 'calculator' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fadeIn">
+            
+            {/* Left Side: Calculator Inputs & Choice */}
+            <div className="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl flex flex-col gap-6">
+              <div>
+                <h3 className="text-lg font-bold text-white mb-1">{t.calcTitle}</h3>
+                <p className="text-xs text-slate-400">{t.calcSubtitle}</p>
+              </div>
+
+              {/* Choose Calc Type */}
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: 'hydrostatic', label: t.calcHydrostatic },
+                  { id: 'annular', label: t.calcAnnular },
+                  { id: 'pump', label: t.calcPump }
+                ].map(type => (
+                  <button
+                    key={type.id}
+                    onClick={() => setCalcType(type.id)}
+                    className={`p-3 rounded-lg text-[10px] sm:text-xs font-bold transition flex flex-col items-center gap-1.5 justify-center ${
+                      calcType === type.id 
+                      ? 'bg-amber-500 text-slate-950 font-black' 
+                      : 'bg-slate-950 text-slate-400 hover:text-white hover:bg-slate-900 border border-slate-850'
+                    }`}
+                  >
+                    <span>{type.label}</span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Render Inputs dynamically */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                
+                {calcType === 'hydrostatic' && (
+                  <>
+                    <div>
+                      <label className="text-[10px] text-slate-400 font-bold block mb-1 uppercase font-mono">{t.density} (SG)</label>
+                      <input 
+                        type="number" 
+                        step="0.01" 
+                        value={calcInputs.density} 
+                        onChange={(e) => handleInputChange('density', e.target.value)}
+                        className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-xs text-white w-full outline-none focus:border-amber-500"
+                      />
+                      <span className="text-[9px] text-slate-500 block mt-1">{lang === 'ar' ? 'الماء العذب = 1.0 SG | الوزن النوعي النموذجي لسائل الغسيل: 1.15' : 'Fresh Water = 1.0 SG | Typical flush fluid: 1.15 SG'}</span>
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] text-slate-400 font-bold block mb-1 uppercase font-mono">{t.depth} (Meters)</label>
+                      <input 
+                        type="number" 
+                        step="10" 
+                        value={calcInputs.depth} 
+                        onChange={(e) => handleInputChange('depth', e.target.value)}
+                        className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-xs text-white w-full outline-none focus:border-amber-500"
+                      />
+                      <span className="text-[9px] text-slate-500 block mt-1">{lang === 'ar' ? 'العمق الرأسي الحقيقي (TVD) للبئر بالامتار' : 'True Vertical Depth (TVD) in meters.'}</span>
+                    </div>
+                  </>
+                )}
+
+                {calcType === 'annular' && (
+                  <>
+                    <div>
+                      <label className="text-[10px] text-slate-400 font-bold block mb-1 uppercase font-mono">{t.wellboreId} (Inches)</label>
+                      <input 
+                        type="number" 
+                        step="0.01" 
+                        value={calcInputs.wellId} 
+                        onChange={(e) => handleInputChange('wellId', e.target.value)}
+                        className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-xs text-white w-full outline-none focus:border-amber-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] text-slate-400 font-bold block mb-1 uppercase font-mono">{t.rodOd} (Inches)</label>
+                      <input 
+                        type="number" 
+                        step="0.01" 
+                        value={calcInputs.rodOd} 
+                        onChange={(e) => handleInputChange('rodOd', e.target.value)}
+                        className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-xs text-white w-full outline-none focus:border-amber-500"
+                      />
+                    </div>
+                  </>
+                )}
+
+                {calcType === 'pump' && (
+                  <>
+                    <div>
+                      <label className="text-[10px] text-slate-400 font-bold block mb-1 uppercase font-mono">{t.pumpSpm} (SPM)</label>
+                      <input 
+                        type="number" 
+                        step="1" 
+                        value={calcInputs.spm} 
+                        onChange={(e) => handleInputChange('spm', e.target.value)}
+                        className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-xs text-white w-full outline-none focus:border-amber-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] text-slate-400 font-bold block mb-1 uppercase font-mono">{t.linerSize} (Inches)</label>
+                      <input 
+                        type="number" 
+                        step="0.1" 
+                        value={calcInputs.linerSize} 
+                        onChange={(e) => handleInputChange('linerSize', e.target.value)}
+                        className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-xs text-white w-full outline-none focus:border-amber-500"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className="text-[10px] text-slate-400 font-bold block mb-1 uppercase font-mono">{t.strokeLength} (Inches)</label>
+                      <input 
+                        type="number" 
+                        step="0.5" 
+                        value={calcInputs.strokeLength} 
+                        onChange={(e) => handleInputChange('strokeLength', e.target.value)}
+                        className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-xs text-white w-full outline-none focus:border-amber-500"
+                      />
+                    </div>
+                  </>
+                )}
+
+              </div>
+            </div>
+
+            {/* Right Side: Results & Safe Bound Diagnostics */}
+            <div className="lg:col-span-5 flex flex-col gap-4">
+              
+              {/* Display Result Panel */}
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl flex-1 flex flex-col justify-between">
+                <div>
+                  <span className="text-[10px] text-amber-500 font-mono font-bold uppercase tracking-widest block mb-2">{t.result}</span>
+                  
+                  {calcType === 'hydrostatic' && (
+                    <div className="flex flex-col gap-4">
+                      <h4 className="text-md font-bold text-white">{t.hydroResult}</h4>
+                      <div className="bg-slate-950 p-4 rounded-lg border border-slate-850">
+                        <span className="text-[10px] text-slate-500 block font-mono">METRIC SYSTEM (MPa)</span>
+                        <span className="text-3xl font-black text-amber-500">{calcResults.mpa} MPa</span>
+                      </div>
+                      <div className="bg-slate-950 p-4 rounded-lg border border-slate-850">
+                        <span className="text-[10px] text-slate-500 block font-mono">OILFIELD SYSTEM (PSI)</span>
+                        <span className="text-2xl font-black text-white">{calcResults.psi} PSI</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {calcType === 'annular' && (
+                    <div className="flex flex-col gap-4">
+                      <h4 className="text-md font-bold text-white">{t.annularResult}</h4>
+                      <div className="bg-slate-950 p-4 rounded-lg border border-slate-850">
+                        <span className="text-[10px] text-slate-500 block font-mono">ANNULAR FLOW VELOCITY</span>
+                        <span className="text-3xl font-black text-white">{calcResults.velocityFtMin} ft/min</span>
+                        <span className="text-xs text-slate-400 block mt-1">({calcResults.velocityMs} m/s)</span>
+                      </div>
+
+                      {/* Safety Assessment for velocity */}
+                      {calcResults.unsafe ? (
+                        <div className="bg-red-950/40 border border-red-900/50 p-3.5 rounded-lg flex items-start gap-2.5">
+                          <AlertTriangle className="text-red-500 shrink-0 mt-0.5" size={16} />
+                          <p className="text-xs text-slate-300 leading-tight">
+                            {t.warningVelocity}
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="bg-emerald-950/40 border border-emerald-900/50 p-3.5 rounded-lg flex items-start gap-2.5">
+                          <CheckCircle className="text-emerald-500 shrink-0 mt-0.5" size={16} />
+                          <p className="text-xs text-slate-300 leading-tight">
+                            {t.safeVelocity}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {calcType === 'pump' && (
+                    <div className="flex flex-col gap-4">
+                      <h4 className="text-md font-bold text-white">{t.pumpResult}</h4>
+                      <div className="bg-slate-950 p-4 rounded-lg border border-slate-850">
+                        <span className="text-[10px] text-slate-500 block font-mono">VOLUMETRIC DISPLACEMENT (LPM)</span>
+                        <span className="text-3xl font-black text-amber-500">{calcResults.lpm} L/min</span>
+                      </div>
+                      <div className="bg-slate-950 p-4 rounded-lg border border-slate-850">
+                        <span className="text-[10px] text-slate-500 block font-mono">FLOW RATE (US GALLONS / MIN)</span>
+                        <span className="text-2xl font-black text-white">{calcResults.gpm} GPM</span>
+                      </div>
+                    </div>
+                  )}
+
+                </div>
+
+                <div className="bg-slate-950 p-3 rounded-lg border border-slate-800 text-[10px] text-slate-500 font-mono mt-4">
+                  * {lang === 'ar' ? 'الحسابات تعتمد على صيغ حقول النفط القياسية مع تقدير كفاءة حجمية للمضخة تبلغ 90%.' : 'Calculations use standard petroleum engineering formulas assuming 90% volumetric triplex efficiency.'}
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        )}
+
+      </main>
+
+      {/* ==========================================
+          PLATFORM INDUSTRIAL FOOTER
+          ========================================== */}
+      <footer className="border-t border-slate-900 bg-slate-950 py-8 px-4 sm:px-6 lg:px-8 mt-auto">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+          
+          {/* Trademark & Brand Details */}
+          <div className="flex flex-col text-center md:text-right">
+            <span className="text-xs font-black text-white tracking-widest uppercase">INTLEF OIL AND GAS GROUP CO., LTD.</span>
+            <span className="text-[10px] text-slate-500 mt-1">© 2026 {lang === 'ar' ? 'جميع الحقوق محفوظة' : 'All rights reserved'}. XJ250DBT FLUSHBY UNIT Operating Manual Database.</span>
+          </div>
+
+          {/* Designer Signature without "Engineer" - Designed by Majid Al-Maharami */}
+          <div className="flex flex-col items-center md:items-end">
+            <span className="text-[10px] text-amber-500 font-mono tracking-widest block uppercase font-bold">{lang === 'ar' ? 'المطور المصمم والمشرف' : 'DIGITAL DESIGN & IMPLEMENTATION'}</span>
+            <span className="text-sm font-black text-white mt-1 tracking-wider bg-slate-900 border border-slate-800 px-3.5 py-1.5 rounded-lg shadow-inner shadow-amber-500/5">
+              {t.designer}
+            </span>
+          </div>
+
+        </div>
+      </footer>
+
+    </div>
+  );
+}
+
